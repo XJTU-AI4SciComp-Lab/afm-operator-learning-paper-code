@@ -75,7 +75,8 @@ def _score(model, loader, config, normalization, device):
     return result, sample_ids, errors
 
 
-def evaluate_run(config_path, run_dir, *, checkpoint=None, device=None, expected_seed=None):
+def evaluate_run(config_path, run_dir, *, checkpoint=None, device=None, expected_seed=None,
+                 external_output: tuple[Path, str] | None = None):
     config = _load_yaml(Path(config_path))
     if device is not None:
         config["device"] = device
@@ -112,6 +113,8 @@ def evaluate_run(config_path, run_dir, *, checkpoint=None, device=None, expected
         result["checkpoint_epoch"] = payload["epoch"]
         result["data_split"] = loader.dataset.split_metadata
         output = Path(run_dir) / "evaluation"
+        if external_output is not None:
+            output, result["checkpoint_sha256"] = external_output
         output.mkdir(parents=True, exist_ok=True)
         with (output / "test_per_sample.csv").open("w", encoding="utf-8", newline="") as stream:
             writer = csv.writer(stream)

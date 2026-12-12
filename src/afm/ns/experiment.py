@@ -186,9 +186,9 @@ def _prepare(seed):
 
 
 def _protocol_config(config):
-    """Paths may change when a run moves. Dataset identity and numerical settings must match."""
+    """Compare the settings for this run independently of its location and seed queue."""
     data = {key: value for key, value in config['data'].items() if key != 'file'}
-    return {**{key: value for key, value in config.items() if key != 'output_root'}, 'data': data}
+    return {**{key: value for key, value in config.items() if key not in {'output_root', 'seeds'}}, 'data': data}
 
 
 def _checkpoint(path, config, seed):
@@ -204,7 +204,8 @@ def _checkpoint(path, config, seed):
     return state
 
 
-def _write_scores(config, seed, epoch, run_dir, model, test_data, normalizer, device, *, history=None, checkpoint_name='last.pt'):
+def _write_scores(config, seed, epoch, run_dir, model, test_data, normalizer, device, *,
+                  history=None, checkpoint_name='last.pt', checkpoint_sha256=None):
     batch_size = int(config['training']['batch_size'])
     started = _synchronized_time(device)
     joint, per_step = score_dataset(model, test_data, normalizer, device=device, batch_size=batch_size)
@@ -217,6 +218,8 @@ def _write_scores(config, seed, epoch, run_dir, model, test_data, normalizer, de
         'per_step_mean_relative_l2': per_step.double().mean(dim=0).tolist(),
         'evaluation_seconds': evaluation_seconds,
     }
+    if checkpoint_sha256 is not None:
+        metrics['checkpoint_sha256'] = checkpoint_sha256
     if history is not None:
         metrics['training_timing'] = training_timing(history)
     rows = io.StringIO(newline='')
@@ -232,7 +235,7 @@ def _write_scores(config, seed, epoch, run_dir, model, test_data, normalizer, de
     return metrics
 
 
-def evaluate(config, seed, device, run_dir, test_data, *, checkpoint=None):
+def evaluate(config, seed, device, run_dir, test_data, *, checkpoint=None, checkpoint_sha256=None):
     """Load frozen weights and checkpoint statistics before scoring."""
     _prepare(seed)
     run_dir, device = Path(run_dir), torch.device(device)
@@ -245,7 +248,7 @@ def evaluate(config, seed, device, run_dir, test_data, *, checkpoint=None):
     model.load_state_dict(state['model'])
     normalizer = normalization_from_state(state['normalization'])
     return _write_scores(config, seed, state['epoch'], run_dir, model, test_data, normalizer, device,
-                         history=state['history'], checkpoint_name=checkpoint.name)
+                         history=state['history'], checkpoint_name=checkpoint.name, checkpoint_sha256=checkpoint_sha256)
 
 
 def train(config, seed, device, run_dir, train_data, test_data, normalizer, *, resume=False, stop_after_epoch=None):

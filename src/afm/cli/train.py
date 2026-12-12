@@ -123,6 +123,16 @@ def _seed_value(value: Any, name: str) -> int:
     return seed
 
 
+def _selected_seeds(config: dict[str, Any], seeds: list[int] | None) -> list[int]:
+    requested = seeds if seeds is not None else config.get("seeds", [42])
+    if not isinstance(requested, list) or not requested:
+        raise ValueError("seeds must be a non-empty list")
+    selected = [_seed_value(value, f"seeds[{index}]") for index, value in enumerate(requested)]
+    if len(set(selected)) != len(selected):
+        raise ValueError("seeds must not contain duplicates")
+    return selected
+
+
 def _load_data(config: dict[str, Any], *, normalization: dict[str, Any] | None = None, include_test: bool = True):
     """Build training data, optionally including a separate test loader.
 
@@ -455,13 +465,7 @@ def run(config_path: Path, *, seeds: list[int] | None = None, resume: Path | Non
     configure_runtime(config)
     _validate_fixed_protocol(config)
     validate_evaluation_config(config)
-    requested = seeds if seeds is not None else config.get("seeds", [42])
-    if not isinstance(requested, list) or not requested:
-        raise ValueError("seeds must be a non-empty list")
-    selected = [_seed_value(value, f"seeds[{index}]") for index, value in enumerate(requested)]
-    if len(set(selected)) != len(selected):
-        raise ValueError("seeds must not contain duplicates")
-    for seed in selected:
+    for seed in _selected_seeds(config, seeds):
         if model_factory is None:
             run_dir = _run_seed(config, config_path, seed, resume=resume)
         else:
@@ -477,10 +481,18 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", required=True, type=Path)
     parser.add_argument("--seed", action="append", type=int, help="override config seeds; may be repeated")
-    parser.add_argument("--resume", type=Path, default=None)
+    parser.add_argument("--resume", nargs="?", type=Path, const=True, metavar="CHECKPOINT",
+                        help="Resume the selected runs or load an explicit checkpoint.")
     args = parser.parse_args(argv)
     path = args.config if args.config.is_absolute() else ROOT / args.config
-    resume = None if args.resume is None else (args.resume if args.resume.is_absolute() else ROOT / args.resume)
+    if args.resume is True:
+        config = _load_yaml(path)
+        for seed in _selected_seeds(config, args.seed):
+            checkpoint = _run_directory(config, seed) / "last.pt"
+            resume = checkpoint if args.seed is not None or checkpoint.is_file() else None
+            run(path.resolve(), seeds=[seed], resume=resume)
+        return 0
+    resume = None if args.resume is None else ROOT / args.resume
     return run(path.resolve(), seeds=args.seed, resume=resume)
 
 

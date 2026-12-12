@@ -6,6 +6,8 @@ from contextlib import contextmanager
 
 import torch
 
+from afm.evaluation.outputs import external_checkpoint_output
+
 from .data import load_config, load_data, project_path
 from .experiment import evaluate, train
 
@@ -64,8 +66,8 @@ def main(argv=None):
             sub.add_argument("--checkpoint", help="Score an existing checkpoint. Requires --seed.")
     args = parser.parse_args(argv)
     config = load_config(args.config)
-    if args.seed is not None and args.seed not in config["seeds"]:
-        parser.error("--seed must be one of the seeds in the configuration")
+    if args.seed is not None and not 0 <= args.seed < 2**32:
+        parser.error("--seed must be between 0 and 4294967295")
     if args.command == "evaluate" and args.checkpoint and args.seed is None:
         parser.error("--checkpoint requires --seed")
     seeds = config["seeds"] if args.seed is None else [args.seed]
@@ -74,12 +76,21 @@ def main(argv=None):
     train_data, test_data, normalizer = load_data(config)
     for seed in seeds:
         directory = output / f"seed_{seed}"
+        checkpoint = directory / "last.pt"
+        digest = None
+        if args.command == "evaluate" and args.checkpoint:
+            checkpoint = project_path(args.checkpoint)
+            if checkpoint != (directory / "last.pt").resolve():
+                base = output if args.output else output.parent
+                directory, digest = external_checkpoint_output(base, config["task"], seed, checkpoint)
         with run_lock(directory):
             if args.command == "train":
-                train(config, seed, device, directory, train_data, test_data, normalizer, resume=args.resume)
+                resume = args.resume and (args.seed is not None or (directory / "last.pt").is_file())
+                train(config, seed, device, directory, train_data, test_data, normalizer, resume=resume)
             else:
-                checkpoint = project_path(args.checkpoint) if args.checkpoint else directory / "last.pt"
-                evaluate(config, seed, device, directory, test_data, checkpoint=checkpoint)
+                evaluate(config, seed, device, directory, test_data,
+                         checkpoint=checkpoint, checkpoint_sha256=digest)
+                print(directory / "metrics.json")
 
 
 if __name__ == "__main__":

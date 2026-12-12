@@ -13,7 +13,9 @@ def main(argv=None):
                                 ("evaluate", "Evaluate a final checkpoint.")):
         sub = actions.add_parser(action, help=description)
         sub.add_argument("task", choices=TASKS)
-        sub.add_argument("--seed", type=int, choices=(42, 43, 44), help="Run one paper seed (default: all three).")
+        sub.add_argument("--seed", type=int, help="Run one seed (default: all configured seeds).")
+        if action == "train":
+            sub.add_argument("--resume", action="store_true", help="Continue training from saved checkpoints.")
         if action == "evaluate":
             sub.add_argument("--checkpoint", type=Path, help="Read weights from this file; requires --seed.")
             sub.add_argument("--device", help="Evaluation device, e.g. cpu or cuda:0.")
@@ -27,7 +29,11 @@ def main(argv=None):
 
     options = ["--config", f"configs/{args.task}.yaml"]
     if args.seed is not None:
+        if not 0 <= args.seed < 2**32:
+            parser.error("--seed must be between 0 and 4294967295")
         options += ["--seed", str(args.seed)]
+    if args.action == "train" and args.resume:
+        options.append("--resume")
     if args.action == "evaluate":
         if args.checkpoint:
             if args.seed is None:

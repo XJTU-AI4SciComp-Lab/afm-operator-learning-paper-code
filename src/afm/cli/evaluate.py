@@ -6,6 +6,7 @@ from pathlib import Path
 
 from afm.cli.train import ROOT, _load_yaml, _run_directory
 from afm.evaluation import evaluate_run
+from afm.evaluation.outputs import external_checkpoint_output
 from afm.training.checkpoint import read_checkpoint
 
 
@@ -27,8 +28,13 @@ def main(argv=None):
             parser.error("--checkpoint evaluates one seed")
     for seed in seeds:
         run_dir = _run_directory(config, seed)
-        result = evaluate_run(config_path, run_dir, checkpoint=path, device=args.device, expected_seed=seed)
-        print(json.dumps({"metrics": str(run_dir / "evaluation" / "metrics.json"),
+        external_output = None
+        if path is not None and path != (run_dir / "last.pt").resolve():
+            external_output = external_checkpoint_output(ROOT / config.get("output_root", "outputs"), config["task"], seed, path)
+        result = evaluate_run(config_path, run_dir, checkpoint=path, device=args.device,
+                              expected_seed=seed, external_output=external_output)
+        output = external_output[0] if external_output else run_dir / "evaluation"
+        print(json.dumps({"metrics": str(output / "metrics.json"),
                           "seed": seed, "relative_l2": result["relative_l2"]}))
     return 0
 

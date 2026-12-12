@@ -15,6 +15,7 @@ import yaml
 from afm import AFMOperator, build_model
 from afm.airfoil import config as airfoil_config
 from afm.airfoil import data as airfoil_data
+from afm.cli import evaluate as evaluate_cli
 from afm.cli import train
 from afm.evaluation.core import evaluate_run
 from afm.training.checkpoint import load_last, read_checkpoint
@@ -42,6 +43,19 @@ class PublicProtocolTests(unittest.TestCase):
                 train.main(["--config", str(config_path)])
             run = folder / "outputs/airfoil/main/seed_42"
             ckpt = run / "last.pt"
+            # Evaluating a file outside the run preserves the main result.
+            official = run / "evaluation/metrics.json"
+            previous = official.read_bytes()
+            external = folder / "other.pt"
+            external.write_bytes(ckpt.read_bytes())
+            digest = hashlib.sha256(external.read_bytes()).hexdigest()
+            with patch.object(train, "ROOT", folder), patch.object(evaluate_cli, "ROOT", folder):
+                evaluate_cli.main(["--config", str(config_path), "--checkpoint", str(external), "--seed", "42"])
+            scored = folder / "outputs/checkpoint_evaluations/airfoil/seed_42" / digest
+            self.assertEqual(json.loads((scored / "metrics.json").read_text())["checkpoint_sha256"], digest)
+            self.assertTrue((scored / "test_per_sample.csv").is_file())
+            self.assertEqual(official.read_bytes(), previous)
+
             weights = read_checkpoint(ckpt)
             self.assertEqual(weights["global_step"], 1)
             self.assertEqual(weights["scheduler"]["last_epoch"], 1)

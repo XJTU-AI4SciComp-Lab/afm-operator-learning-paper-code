@@ -1,20 +1,20 @@
 # Adaptive Frame Modulation for Neural Operator Learning
 
-This repository implements AFM and the five AFM experiments in the paper's main benchmark table. Each task has a complete configuration in [configs/](configs/).
+The [AFM configurations](configs/) reproduce the accuracy reported in the paper on five PDE benchmarks.
 
 ## Install
 
-From the checkout, install the package in a Python 3.10+ environment with PyTorch. Use an editable installation so the commands can locate the checkout's data and configurations.
+Run from the repository root with Python 3.10 or later.
 
 ```sh
 python -m pip install -e .
 ```
 
-The archived Darcy, Airfoil, Pipe and Burgers runs used Python 3.11 and PyTorch 2.11 with CUDA 12.8. Training used FP32 with AMP and TF32 disabled.
+Import the model with `from afm import AFMOperator`.
 
 ## Datasets
 
-Prepare only the task you want to run. Paths are relative to the checkout.
+Download the files for your task. All paths are relative to the repository root.
 
 | Task | Download | Required files | Local directory |
 |---|---|---|---|
@@ -24,67 +24,40 @@ Prepare only the task you want to run. Paths are relative to the checkout.
 | Navier–Stokes | [FNO Navier–Stokes ZIP](https://drive.google.com/file/d/1lVgpWMjv9Z6LEv3eZQ_Qgj54lYeqnGl5/view) | `NavierStokes_V1e-5_N1200_T20.mat` | `data/navier_stokes/` |
 | Burgers | [PDEBench HDF5](https://darus.uni-stuttgart.de/api/access/datafile/268190) | `1D_Burgers_Sols_Nu0.001.hdf5` | Convert to `data/burgers/` |
 
-Extract the Darcy and Navier–Stokes ZIP archives. For Darcy and Burgers, replace `path/to/raw` with the directory containing the downloaded files. For the other three tasks, place the original files in the directory shown above.
+Extract the Darcy and Navier–Stokes archives. For Darcy or Burgers, run the corresponding converter on the directory containing the raw files:
 
 ```sh
 python tools/prepare_data.py darcy --raw-dir path/to/raw
 python tools/prepare_data.py burgers --raw-dir path/to/raw
 ```
 
-Verify the files for your task before training. The [data guide](DATA.md) lists file checksums, preprocessing steps, sample ranges and target channels.
+To check a dataset, run `python tools/prepare_data.py verify burgers` with your task name. The [data guide](DATA.md) gives the file layout, sample splits and target fields.
+
+## Reproduce the results
+
+Choose a task from the benchmark table. The following commands train and evaluate Burgers, then summarize its test error.
 
 ```sh
-python tools/prepare_data.py verify burgers
+python -m afm train burgers
+python -m afm summary burgers
 ```
 
-## Train and evaluate
+By default, training uses seeds 42, 43 and 44 and tests each final checkpoint automatically. Use `--seed N` to run a single seed or `--resume` to continue interrupted training. To evaluate a checkpoint again, run `python -m afm evaluate burgers --seed N`. Add `--checkpoint path/to/last.pt` to evaluate a different checkpoint separately.
 
-Task names are `darcy`, `airfoil`, `pipe`, `navier_stokes` and `burgers`. Training selects an available GPU or falls back to CPU. It evaluates the final checkpoint after epoch 500. For example, run one Burgers seed:
+Each seed’s test error is saved in `outputs/<task>/main/seed_<N>/evaluation/metrics.json`. For Navier–Stokes, the path is `outputs/navier_stokes/seed_<N>/metrics.json`. The per-sample CSV is in the same directory.
 
-```sh
-python -m afm train burgers --seed 42
-```
+## Benchmarks
 
-Omit `--seed` to run seeds 42, 43 and 44. Run the following commands on a fresh task output directory to reproduce and summarize one main-table entry:
+| Task | Width / blocks | Batch | Test error × 1,000 |
+|---|---:|---:|---:|
+| `darcy` | 32 / 4 | 4 | 3.331 ± 0.001 |
+| `airfoil` | 32 / 4 | 4 | 4.931 ± 0.457 |
+| `pipe` | 32 / 4 | 4 | 2.597 ± 0.242 |
+| `navier_stokes` | 48 / 8 | 4 | 25.331 ± 1.275 |
+| `burgers` | 32 / 4 | 32 | 5.580 ± 0.133 |
 
-```sh
-python -m afm train navier_stokes
-python -m afm summary navier_stokes
-```
+Each entry is the mean ± sample standard deviation across the three paper seeds. The metric is physical-space relative L2 error, averaged over test samples. For Burgers and Navier–Stokes, each sample error covers the full forecast.
 
-To evaluate a completed run again, use `python -m afm evaluate burgers --seed 42`. You can also pass a final checkpoint explicitly:
+All models train for 500 epochs in FP32 using AdamW, weight decay `1e-4`, OneCycleLR with peak learning rate `1e-3`, and gradient clipping at 1. Burgers forecasts 40 steps from the initial state. Navier–Stokes uses frames 1–10 to forecast frames 11–20.
 
-```sh
-python -m afm evaluate burgers --seed 42 --checkpoint path/to/last.pt
-```
-
-Results are written under `outputs/<task>/`. Each seed produces a metrics JSON and a CSV of per-sample test errors. To import the network, use `from afm import AFMOperator`.
-
-## Paper protocol
-
-| Task | Train / test | Model width / blocks | Training batch | Paper test |
-|---|---:|---:|---:|---|
-| Darcy | 1,000 / 200 | 32 / 4 | 4 fields | Predict the solution on an 85 × 85 grid |
-| Airfoil | 1,000 / 200 | 32 / 4 | 4 fields | Predict Mach number on the last 200 meshes |
-| Pipe | 1,000 / 200 | 32 / 4 | 4 fields | Predict horizontal velocity on the last 200 meshes |
-| Navier–Stokes | 1,000 / 200 | 48 / 8 | 4 trajectories | Use frames 1–10 to forecast frames 11–20 autoregressively |
-| Burgers | 9,000 / 1,000 | 32 / 4 | 32 trajectories | Predict 40 steps autoregressively from the first frame |
-
-All five runs use AdamW, weight decay `1e-4`, OneCycleLR with peak learning rate `1e-3`, and gradient clipping at 1. Temporal tasks use one-step supervision during training. Each trajectory batch produces one optimizer update. The final checkpoint is taken after 141,000 updates for Burgers and 125,000 for each other task.
-
-## Reference results
-
-The table reports relative L2 error in physical units, multiplied by 1,000. For a temporal task, compute one relative L2 error over all forecast frames and spatial points of each trajectory. Average over test samples for each seed. Report the mean and sample standard deviation across the three seeds.
-
-| Darcy | Airfoil | Pipe | Navier–Stokes | Burgers |
-|---:|---:|---:|---:|---:|
-| 3.331 ± 0.001 | 4.931 ± 0.457 | 2.597 ± 0.242 | 25.331 ± 1.275 | 5.580 ± 0.133 |
-
-The [reference CSV](results/reference.csv) contains the unscaled per-seed means computed from the archived per-sample evaluations. Display the reference table or summarize all five tasks after evaluation:
-
-```sh
-python -m afm summary --reference
-python -m afm summary
-```
-
-All 15 final checkpoints were re-evaluated on an RTX 4060 Ti. The [verification results](results/verification.md) give the differences from the archived runs, including the last-decimal changes for Burgers and Navier–Stokes.
+Run `python -m afm summary --reference` to summarize the [per-seed reference errors](results/reference.csv). See the [checkpoint results](results/verification.md) for the re-evaluation.

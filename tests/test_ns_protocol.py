@@ -51,6 +51,9 @@ class ProtocolTests(unittest.TestCase):
         }
         with patch("afm.ns.experiment.torch.load", return_value=state):
             self.assertIs(_checkpoint("last.pt", config, 42), state)
+            self.assertIs(_checkpoint("last.pt", {**config, "seeds": [42]}, 42), state)
+            with self.assertRaises(ValueError):
+                _checkpoint("last.pt", config, 7)
             for section, key, new_value in (
                 ("data", "sha256", "different"), ("training", "batch_size", 32),
             ):
