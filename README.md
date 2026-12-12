@@ -31,18 +31,18 @@ python tools/prepare_data.py darcy --raw-dir path/to/raw
 python tools/prepare_data.py burgers --raw-dir path/to/raw
 ```
 
-To check a dataset, run `python tools/prepare_data.py verify burgers` with your task name. The [data guide](DATA.md) gives the file layout, sample splits and target fields.
+To check a dataset, run `python tools/prepare_data.py verify darcy` with your task name. The [data guide](DATA.md) gives the file layout, sample splits and target fields.
 
 ## Reproduce the results
 
-Choose a task from the benchmark table. The following commands train and evaluate Burgers, then summarize its test error.
+Train and evaluate Darcy, then summarize its test error. For another benchmark, replace `darcy` with its task name.
 
 ```sh
-python -m afm train burgers
-python -m afm summary burgers
+python -m afm train darcy
+python -m afm summary darcy
 ```
 
-By default, training uses seeds 42, 43 and 44 and tests each final checkpoint automatically. Use `--seed N` to run a single seed or `--resume` to continue interrupted training. To evaluate a checkpoint again, run `python -m afm evaluate burgers --seed N`. Add `--checkpoint path/to/last.pt` to evaluate a different checkpoint separately.
+By default, training uses seeds 42, 43 and 44 and tests each final checkpoint automatically. Use `--seed N` to run a single seed or `--resume` to continue interrupted training. To evaluate a checkpoint again, run `python -m afm evaluate darcy --seed N`. Add `--checkpoint path/to/last.pt` to evaluate a different checkpoint separately.
 
 Each seed’s test error is saved in `outputs/<task>/main/seed_<N>/evaluation/metrics.json`. For Navier–Stokes, the path is `outputs/navier_stokes/seed_<N>/metrics.json`. The per-sample CSV is in the same directory.
 
