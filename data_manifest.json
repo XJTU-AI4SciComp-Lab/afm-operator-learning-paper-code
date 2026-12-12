@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "repository": "AFM",
+  "sources": [
+    {
+      "name": "darcy",
+      "path": "data/darcy/darcy_train_85.pt",
+      "sha256": "885de6779eda5846678e3fbb4b34a06c9c3e3075dbab48c428b19bc9e76db884",
+      "expected_shape": [
+        1024,
+        85,
+        85
+      ],
+      "dtype": "float32",
+      "split": "explicit_files",
+      "split_rule": "first 1000 of 1024",
+      "bytes": 59189173,
+      "arrays": {
+        "x": {
+          "dtype": "float32",
+          "shape": [
+            1024,
+            85,
+            85
+          ],
+          "sha256": "36a02c6f4f7cb78d4d512ffdc4ac9fd14e8039d8f511113e66c7c53ea55861a1"
+        },
+        "y": {
+          "dtype": "float32",
+          "shape": [
+            1024,
+            85,
+            85
+          ],
+          "sha256": "5c1d7af667a81f9a33cd45cd93c9141869417801d0aee3bb6d0c14698b81461a"
+        }
+      },
+      "task": "darcy"
+    },
+    {
+      "name": "darcy_test",
+      "path": "data/darcy/darcy_test_85.pt",
+      "sha256": "715d1eca91b9f775d0f62b836906665462fe5211ead1299691cbf137da24cc77",
+      "expected_shape": [
+        200,
+        85,
+        85
+      ],
+      "dtype": "float32",
+      "split": "explicit_files",
+      "split_rule": "all 200",
+      "bytes": 11561901,
+      "arrays": {
+        "x": {
+          "dtype": "float32",
+          "shape": [
+            200,
+            85,
+            85
+          ],
+          "sha256": "925f55422a7295fd59843f23f841f0bcea40ac2c42d02f85340a34d2428b37dd"
+        },
+        "y": {
+          "dtype": "float32",
+          "shape": [
+            200,
+            85,
+            85
+          ],
+          "sha256": "272c66d857ea512aee6a147be4cdbfb1f38cb26e84fc1f502d9edc37ed3e36ec"
+        }
+      },
+      "task": "darcy"
+    },
+    {
+      "name": "burgers",
+      "path": "data/burgers/1D_Burgers_Sols_Nu0.001_41x256.hdf5",
+      "sha256": "f0229022f219f79ca61cdb88fbb828d575bc767dbcb33426560d049319134b0d",
+      "expected_shape": [
+        10000,
+        41,
+        256
+      ],
+      "dtype": "float32",
+      "split": "first_train_last_test",
+      "split_rule": "first 9000 / last 1000",
+      "bytes": 419849380,
+      "arrays": {
+        "tensor": {
+          "dtype": "float32",
+          "shape": [
+            10000,
+            41,
+            256
+          ],
+          "sha256": "7921c537f1f1fbc0eda2e8469436f058e2ff63e8a27f6576b23f021f6effe93e"
+        },
+        "t-coordinate": {
+          "dtype": "float32",
+          "shape": [
+            41
+          ],
+          "sha256": "f2adcada686ab1c613feeecbcd23c065da556234e1e33c5a53e12e60d95156bb"
+        },
+        "x-coordinate": {
+          "dtype": "float32",
+          "shape": [
+            256
+          ],
+          "sha256": "0ae6c0d703a1ca23144cb3e420b104a74bfa58bb097449d1b712f119a82b8f9b"
+        }
+      },
+      "task": "burgers"
+    },
+    {
+      "name": "navier_stokes",
+      "path": "data/navier_stokes/NavierStokes_V1e-5_N1200_T20.mat",
+      "sha256": "b4995d0180ec15f06878e17527fd3e08a8f504bbc059ee025caffad11a9a82c0",
+      "expected_shape": [
+        1200,
+        64,
+        64,
+        20
+      ],
+      "dtype": "float32",
+      "split": "first_train_last_test",
+      "split_rule": "first 1000 / last 200",
+      "bytes": 412877192,
+      "task": "navier_stokes"
+    },
+    {
+      "name": "airfoil_X",
+      "task": "airfoil",
+      "path": "data/airfoil/NACA_Cylinder_X.npy",
+      "sha256": "23902420694ba8552e427480aa6b26c08ea4e7e0b2454ee83cd9e1d29060f35f",
+      "expected_shape": [
+        2490,
+        221,
+        51
+      ],
+      "dtype": "float64",
+      "bytes": 224518448
+    },
+    {
+      "name": "airfoil_Y",
+      "task": "airfoil",
+      "path": "data/airfoil/NACA_Cylinder_Y.npy",
+      "sha256": "710c77e42c3fe49edcfc951b59693511e12f5491f9dcb77a506f395178481155",
+      "expected_shape": [
+        2490,
+        221,
+        51
+      ],
+      "dtype": "float64",
+      "bytes": 224518448
+    },
+    {
+      "name": "airfoil_Q",
+      "task": "airfoil",
+      "path": "data/airfoil/NACA_Cylinder_Q.npy",
+      "sha256": "f79dfdaa3be95a5183981531e59b5a372cf3dd69986109f45426b3eb5410c58c",
+      "expected_shape": [
+        2490,
+        5,
+        221,
+        51
+      ],
+      "dtype": "float64",
+      "bytes": 1122591728
+    },
+    {
+      "name": "pipe_X",
+      "task": "pipe",
+      "path": "data/pipe/Pipe_X.npy",
+      "sha256": "2ef591a0e3d69a54705a89fc656042bfe2a36abd387de5f24afeebd747527b6b",
+      "expected_shape": [
+        2310,
+        129,
+        129
+      ],
+      "dtype": "float64",
+      "bytes": 307525808
+    },
+    {
+      "name": "pipe_Y",
+      "task": "pipe",
+      "path": "data/pipe/Pipe_Y.npy",
+      "sha256": "2d140fb1293bb9f87aaf41424ec857e0e89b7925efbf50382f825602473c3ccb",
+      "expected_shape": [
+        2310,
+        129,
+        129
+      ],
+      "dtype": "float64",
+      "bytes": 307525808
+    },
+    {
+      "name": "pipe_Q",
+      "task": "pipe",
+      "path": "data/pipe/Pipe_Q.npy",
+      "sha256": "d1ed4458cfb47e490b3b2487deceb36e516449eca2566d22ef6e8b31492ae223",
+      "expected_shape": [
+        2310,
+        3,
+        129,
+        129
+      ],
+      "dtype": "float64",
+      "bytes": 922577168
+    }
+  ],
+  "raw_sources": [
+    {
+      "name": "piececonst_r421_N1024_smooth1.mat",
+      "sha256": "c8b1fd73a8bae85aa48afeb1fabd01204a03debe8e208524b72f615e13d2f664"
+    },
+    {
+      "name": "piececonst_r421_N1024_smooth2.mat",
+      "sha256": "c6522cf6cb3a8c4818268b2b07464a85e55ecd7206a23b4b1ac435bfae2e3eb5"
+    },
+    {
+      "name": "1D_Burgers_Sols_Nu0.001.hdf5",
+      "md5": "44cb784d5a07aa2b1c864cabdcf625f9",
+      "source": "https://doi.org/10.18419/DARUS-2986"
+    }
+  ]
+}

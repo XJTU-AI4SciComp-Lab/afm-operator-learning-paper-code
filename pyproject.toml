@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afm-operators"
+version = "0.1.0"
+description = "Adaptive Frame Modulation for Neural Operator Learning"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "numpy>=1.23",
+    "scipy>=1.10",
+    "h5py>=3.8",
+    "PyYAML>=6",
+]
+
+[project.scripts]
+afm = "afm.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

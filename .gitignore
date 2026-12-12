@@ -1,0 +1,16 @@
+/data/**
+!/data/*/
+!/data/*/.gitkeep
+/outputs/
+/build/
+/dist/
+*.pt
+*.pth
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.idea/
+.vscode/
+.DS_Store

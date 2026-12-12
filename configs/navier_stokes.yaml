@@ -1,0 +1,59 @@
+schema_version: 1
+task: navier_stokes
+seeds:
+- 42
+- 43
+- 44
+precision: fp32
+amp: false
+tf32: false
+history: 10
+horizon: 10
+output_root: outputs/navier_stokes
+data:
+  file: data/navier_stokes/NavierStokes_V1e-5_N1200_T20.mat
+  sha256: b4995d0180ec15f06878e17527fd3e08a8f504bbc059ee025caffad11a9a82c0
+  split: first_train_last_test
+  train_samples: 1000
+  test_samples: 200
+  frames: 20
+  spatial_shape:
+  - 64
+  - 64
+  normalization: true
+model:
+  prenorm: false
+  spatial_shape:
+  - 64
+  - 64
+  input_channels: 10
+  output_channels: 1
+  channels: 48
+  depth: 8
+  padding: 0
+  coordinate_embedding:
+    type: periodic
+    features: 4
+  kernel:
+    type: multi_expert
+    count: 4
+    strength: 10
+  gate:
+    type: tanh
+    init: random
+    relation: independent
+training:
+  epochs: 500
+  batch_size: 4
+  window_chunk_size: 40
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  loss: relative_l2
+  scheduler:
+    type: OneCycleLR
+    pct_start: 0.3
+    div_factor: 25
+    final_div_factor: 10000
+    cycle_momentum: false
