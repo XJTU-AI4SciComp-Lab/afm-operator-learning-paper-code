@@ -1,6 +1,21 @@
 # Adaptive Frame Modulation for Neural Operator Learning
 
-The [AFM configurations](configs/) reproduce the accuracy reported in the paper on five PDE benchmarks.
+This repository provides the official implementation of Adaptive Frame Modulation (AFM) for neural operator learning. It includes the model, training and evaluation code, and [configurations](configs/) for reproducing the five main AFM results in Table 2 of the paper.
+
+## Environment
+
+We trained each main AFM model on a single GPU using the following environment.
+
+| Component | Specification |
+|---|---|
+| Python | 3.11.16 |
+| PyTorch | `2.11.0+cu128` |
+| GPU | NVIDIA GeForce RTX 5090 |
+| Precision | FP32 |
+| AMP | Disabled |
+| TF32 | Disabled |
+
+The [package requirements](pyproject.toml) list the supported dependency versions.
 
 ## Install
 
@@ -24,6 +39,8 @@ Download the files for your task. All paths are relative to the repository root.
 | Navier–Stokes | [FNO Navier–Stokes ZIP](https://drive.google.com/file/d/1lVgpWMjv9Z6LEv3eZQ_Qgj54lYeqnGl5/view) | `NavierStokes_V1e-5_N1200_T20.mat` | `data/navier_stokes/` |
 | Burgers | [PDEBench HDF5](https://darus.uni-stuttgart.de/api/access/datafile/268190) | `1D_Burgers_Sols_Nu0.001.hdf5` | Convert to `data/burgers/` |
 
+For Airfoil and Pipe, we train on the first 1,000 samples and test on the last 200 samples of each complete dataset. The zero-based test ranges are `[2290:2490]` for Airfoil and `[2110:2310]` for Pipe.
+
 Extract the Darcy and Navier–Stokes archives. For Darcy or Burgers, run the corresponding converter on the directory containing the raw files:
 
 ```sh
@@ -35,7 +52,7 @@ To check a dataset, run `python tools/prepare_data.py verify darcy` with your ta
 
 ## Reproduce the results
 
-Train and evaluate Darcy using the default paper seeds (42, 43 and 44). The summary requires test results from all three seeds.
+Train and evaluate Darcy using the default paper seeds (42, 43 and 44). The summary checks that all three results use the epoch 500 checkpoint, the paper test split and, for temporal tasks, the full forecast.
 
 ```sh
 python -m afm train darcy
@@ -44,7 +61,7 @@ python -m afm summary darcy
 
 For a single run, use `python -m afm train darcy --seed N` and read `relative_l2` in `outputs/darcy/main/seed_<N>/evaluation/metrics.json`. To view the paper result without training, run `python -m afm summary darcy --reference`.
 
-For other tasks, replace `darcy` with the task name. Navier–Stokes saves its metrics in `outputs/navier_stokes/seed_<N>/metrics.json`. Each run saves a per-sample CSV alongside its metrics.
+For other tasks, replace `darcy` with the task name. Each run saves a per-sample CSV alongside its metrics. For Navier–Stokes, keep both `metrics.json` and `per_sample.csv` in `outputs/navier_stokes/seed_<N>/`. The summary uses the CSV to verify the test indices, forecast frames and mean error.
 
 Training evaluates each final checkpoint automatically. Use `--resume` to continue interrupted training. To evaluate a checkpoint again, run `python -m afm evaluate darcy --seed N`. Add `--checkpoint path/to/last.pt` to evaluate a different checkpoint separately.
 
