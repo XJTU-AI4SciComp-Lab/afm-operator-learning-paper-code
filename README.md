@@ -35,16 +35,18 @@ To check a dataset, run `python tools/prepare_data.py verify darcy` with your ta
 
 ## Reproduce the results
 
-Train and evaluate Darcy, then summarize its test error. For another benchmark, replace `darcy` with its task name.
+Train and evaluate Darcy using the default paper seeds (42, 43 and 44). The summary requires test results from all three seeds.
 
 ```sh
 python -m afm train darcy
 python -m afm summary darcy
 ```
 
-By default, training uses seeds 42, 43 and 44 and tests each final checkpoint automatically. Use `--seed N` to run a single seed or `--resume` to continue interrupted training. To evaluate a checkpoint again, run `python -m afm evaluate darcy --seed N`. Add `--checkpoint path/to/last.pt` to evaluate a different checkpoint separately.
+For a single run, use `python -m afm train darcy --seed N` and read `relative_l2` in `outputs/darcy/main/seed_<N>/evaluation/metrics.json`. To view the paper result without training, run `python -m afm summary darcy --reference`.
 
-Each seed’s test error is saved in `outputs/<task>/main/seed_<N>/evaluation/metrics.json`. For Navier–Stokes, the path is `outputs/navier_stokes/seed_<N>/metrics.json`. The per-sample CSV is in the same directory.
+For other tasks, replace `darcy` with the task name. Navier–Stokes saves its metrics in `outputs/navier_stokes/seed_<N>/metrics.json`. Each run saves a per-sample CSV alongside its metrics.
+
+Training evaluates each final checkpoint automatically. Use `--resume` to continue interrupted training. To evaluate a checkpoint again, run `python -m afm evaluate darcy --seed N`. Add `--checkpoint path/to/last.pt` to evaluate a different checkpoint separately.
 
 ## Benchmarks
 
@@ -60,4 +62,4 @@ Each entry is the mean ± sample standard deviation across the three paper seeds
 
 All models train for 500 epochs in FP32 using AdamW, weight decay `1e-4`, OneCycleLR with peak learning rate `1e-3`, and gradient clipping at 1. Burgers forecasts 40 steps from the initial state. Navier–Stokes uses frames 1–10 to forecast frames 11–20.
 
-Run `python -m afm summary --reference` to summarize the [per-seed reference errors](results/reference.csv). See the [checkpoint results](results/verification.md) for the re-evaluation.
+[Per-seed reference errors](results/reference.csv) · [Checkpoint results](results/verification.md)
