@@ -13,6 +13,11 @@ from matplotlib.tri import Triangulation
 
 INK, GREY, BLUE = "#233541", "#697982", "#226D97"
 WIDTH, HEIGHT = 369, 310.5  # points
+DARCY_ERROR_TITLES = {
+    "nogate": "No-mod.\nerror",
+    "fixed_rff": "Input-indep.\nerror",
+    "main": "AFM\nerror",
+}
 
 
 def worst(scores):
@@ -106,15 +111,16 @@ def colorbar(fig, x, y, width, norm, cmap, label, power=0):
 def draw_darcy(fig, coefficient, target, predictions, note):
     text(fig, 9, 298.5, "(a) Darcy", 9.5, ha="left", weight="bold")
     text(fig, 360, 298.5, note, 7.5, GREY, ha="right")
-    errors = [np.abs(p - target) for p in predictions]
-    labels = [error_label(relative_error(p, target)) for p in predictions]
-    solution = limits(.015, target, *predictions)
+    ordered = [predictions[variant] for variant in DARCY_ERROR_TITLES]
+    errors = [np.abs(p - target) for p in ordered]
+    labels = [error_label(relative_error(p, target)) for p in ordered]
+    solution = limits(.015, target, *ordered)
     absolute = limits(.0004, *errors)
     levels = BoundaryNorm([-1.5, 7.5, 16.5], 2)
     colors = ListedColormap(["#DBEAF2", BLUE])
-    titles = [r"Input $a$", "Reference", "AFM", "No-mod.\nerror", "Input-indep.\nerror", "AFM\nerror"]
+    titles = [r"Input $a$", "Reference", "AFM", *DARCY_ERROR_TITLES.values()]
     subtitles = ["Coefficient", "Solution", "Prediction", *labels]
-    fields = [coefficient, target, predictions[-1], *errors]
+    fields = [coefficient, target, predictions["main"], *errors]
     for col, values in enumerate(fields):
         x = 22 + 57.5 * col
         text(fig, x + 25.25, 278.5 if col < 3 else 281.5, titles[col],
@@ -177,21 +183,21 @@ def main():
         notes = f"Paper sample {darcy}", f"Paper sample {airfoil}"
     print(f"Seed {args.seed}, source indices: Darcy {darcy}, Airfoil {airfoil}")
     coefficient, target, afm = field(args, "darcy", "main", darcy)
-    predictions = []
+    predictions = {"main": afm}
     for variant in ("nogate", "fixed_rff"):
         x, y, prediction = field(args, "darcy", variant, darcy)
         if not np.allclose(x, coefficient) or not np.allclose(y, target):
             raise ValueError(f"Darcy sample {darcy} differs for {variant}")
-        predictions.append(prediction)
+        predictions[variant] = prediction
     xy, mach, forecast = field(args, "airfoil", "main", airfoil)
     if args.selection == "local":
-        for prediction, truth, recorded in [(predictions[0], target, no_modulation[darcy]),
+        for prediction, truth, recorded in [(predictions["nogate"], target, no_modulation[darcy]),
                                             (forecast, mach, afm_airfoil[airfoil])]:
             if not np.isclose(relative_error(prediction, truth), recorded, rtol=1e-3, atol=1e-6):
                 raise ValueError("Selected error disagrees with the saved evaluation. Check weights and split.")
     with plt.rc_context({"font.family": "DejaVu Sans", "mathtext.fontset": "stix", "pdf.fonttype": 42}):
         fig = plt.figure(figsize=(WIDTH / 72, HEIGHT / 72), facecolor="white")
-        draw_darcy(fig, coefficient, target, [*predictions, afm], notes[0])
+        draw_darcy(fig, coefficient, target, predictions, notes[0])
         fig.add_artist(Line2D([9 / WIDTH, 360 / WIDTH], [153.5 / HEIGHT] * 2,
                               color="#DCE3E8", lw=1, transform=fig.transFigure))
         draw_airfoil(fig, xy, mach, forecast, notes[1])
