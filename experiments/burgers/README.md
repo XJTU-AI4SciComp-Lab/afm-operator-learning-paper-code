@@ -72,8 +72,15 @@ to keep a separate output directory. `--report` rebuilds `summary.csv` and
 Normalize on trajectories 0–8999. Each batch of 32 trajectories contributes
 all 40 adjacent state pairs per trajectory to one update. Train in FP32 for
 500 epochs (141,000 updates) with AdamW, OneCycleLR peaking at 0.001, weight
-decay 0.0001 and gradient clipping at 1. Reduce `--pair-chunk` to save memory
-except for LSM and U-Net, which require all 1,280 pairs for BatchNorm.
+decay 0.0001 and gradient clipping at 1.
+
+The paper runs processed 128 pairs per forward pass for Transolver, 64 for
+LinearNO and LNO, and 1,280 for the other 11 models. These are the defaults
+shown by `--plan`. Gradients accumulate over the full batch before each update.
+`--resume` keeps the chunk size stored in each checkpoint. An explicit
+`--pair-chunk` overrides it for all selected models. LSM and U-Net
+require all 1,280 pairs together for BatchNorm.
+
 Roll out 40 steps from frame zero on trajectories 9000–9999. Average physical
 relative L2 over trajectories, scoring all 40 predicted frames together.
 

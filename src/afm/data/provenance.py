@@ -27,8 +27,9 @@ def reference_sources(repo_root: Path) -> list[dict[str, Any]]:
 
 def inspect_data_source(
     path: Path, *, repo_root: Path, references: Iterable[Mapping[str, Any]],
+    darcy_split: str | None = None,
 ) -> dict[str, Any]:
-    """Exact reference paths are strict; relocated copies match by content.
+    """Check exact paths strictly and recognize relocated copies by content.
 
     A newly supplied file can be structurally valid without having a known
     reference hash. Mark that distinction explicitly rather than rejecting an
@@ -51,12 +52,22 @@ def inspect_data_source(
     if matched:
         verification = "verified" if expected == {actual} else "mismatch"
     match = "path" if exact else ("sha256" if matched else None)
-    if exact and verification == "mismatch":
+    if (exact and verification == "mismatch") or (darcy_split and not matched):
         from .fingerprints import matches_arrays
 
-        if any(item.get("arrays") and matches_arrays(path, item) for item in exact):
+        candidates = exact or [item for item in references if item.get("task") == "darcy"]
+        by_array = [item for item in candidates if item.get("arrays") and matches_arrays(path, item)]
+        if by_array:
+            matched = by_array
+            expected = {item.get("sha256") for item in matched}
             verification = "verified"
             match = "array_sha256"
+    if darcy_split and matched:
+        name = {"train": "darcy", "test": "darcy_test"}[darcy_split]
+        if not any(item.get("name") == name for item in matched):
+            raise ValueError(f"Wrong reference data for the Darcy {darcy_split} split: {path}")
+        if verification == "mismatch":
+            raise ValueError(f"Data fingerprint mismatch for {path}")
     result = {
         "path": data_path_label(path, repo_root=repo_root),
         "sha256": actual,
@@ -70,16 +81,39 @@ def inspect_data_source(
     return result
 
 
+def _darcy_samples(path: Path, count: int) -> set[bytes]:
+    """Identify each (coefficient, solution) pair as consumed by the FP32 loader."""
+    import torch
+
+    fields = torch.load(path, map_location="cpu", weights_only=True)
+    x, y = (fields[key][:count].float().contiguous().numpy() for key in ("x", "y"))
+    samples = set()
+    for coefficient, solution in zip(x, y):
+        digest = hashlib.sha256(coefficient)
+        digest.update(solution)
+        samples.add(digest.digest())
+    return samples
+
+
 def collect_data_manifest(config: Mapping[str, Any], *, repo_root: Path) -> dict[str, Any]:
     from .loaders import resolve_data_paths
 
-    _, paths = resolve_data_paths(config, repo_root=repo_root)
+    mode, paths = resolve_data_paths(config, repo_root=repo_root)
+    paired_darcy = config["task"] == "darcy" and mode == "paired_files"
     references = reference_sources(repo_root)
     sources = []
     for path in dict.fromkeys(paths.values()):
-        item = inspect_data_source(path, repo_root=repo_root, references=references)
+        splits = [split for split, source in paths.items() if source == path]
+        item = inspect_data_source(path, repo_root=repo_root, references=references,
+                                   darcy_split=splits[0] if paired_darcy else None)
         if item["verification"] == "mismatch":
             raise ValueError(f"Data fingerprint mismatch for {path}")
-        item["splits"] = [split for split, source in paths.items() if source == path]
+        item["splits"] = splits
         sources.append(item)
+    if paired_darcy and any(item["verification"] == "unverified" for item in sources):
+        data = config["data"]
+        train = _darcy_samples(paths["train"], data["train_samples"])
+        test = _darcy_samples(paths["test"], data["test_samples"])
+        if not train.isdisjoint(test):
+            raise ValueError("Darcy training and test files contain overlapping samples")
     return {"schema_version": 1, "scope": "configured_data_files", "sources": sources}

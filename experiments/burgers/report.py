@@ -1,6 +1,6 @@
 """Report all configured models, including failed, incomplete and missing runs."""
 import csv
-from .protocol import (MODEL_NAMES, inside_output, read_json, run_directory,
+from .protocol import (MODEL_NAMES, compatible_sources, inside_output, read_json, run_directory,
                        sha256, source_manifest, suite_directory, write_json)
 
 
@@ -23,7 +23,7 @@ def collect(config):
             valid = valid and checkpoint.is_file() and metrics.get("checkpoint_sha256") == sha256(checkpoint)
             valid = valid and metrics.get("epoch") == 500 and metrics.get("test_count") == 1000
             valid = valid and metrics.get("signature") == status.get("signature") == training.get("signature")
-            valid = valid and manifest.get("source_hashes") == current_sources
+            valid = valid and compatible_sources(manifest.get("source_hashes"), current_sources)
             required = metrics.get("required_files", [])
             valid = valid and bool(required)
             for filename in required:

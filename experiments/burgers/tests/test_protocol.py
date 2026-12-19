@@ -11,7 +11,8 @@ from torch import nn
 
 from ..data import Normalization, Trajectories, fit_normalization, inspect_data
 from ..evaluate import relative_metrics, rollout
-from ..protocol import ROOT, inside_output, load_config, plan, validate_config
+from ..protocol import (ROOT, canonical_hash, compatible_sources, execution_for, inside_output,
+                        load_config, plan, read_json, source_manifest, validate_config)
 from ..sources import BUNDLED, SOURCES, check_sources
 from ..training import backward_batch, physical_relative_l2, seed_everything
 
@@ -31,8 +32,34 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(result["total_updates_per_model"], 141000)
         self.assertEqual(result["pair_uses_per_model"], 180000000)
 
+    def test_paper_chunk_sizes_and_explicit_override(self):
+        config = load_config()
+        expected = {"transolver": 128, "linearno": 64, "lno": 64}
+        for item in plan(config)["runs"]:
+            name = item["model"]
+            self.assertEqual(item["pair_chunk_size"], expected.get(name, 1280))
+            self.assertEqual(execution_for(config, name)["pair_chunk_size"], item["pair_chunk_size"])
+        config["models"] = ["lno", "transolver", "fno"]
+        config["execution"]["pair_chunk_size"] = 32
+        self.assertEqual([item["pair_chunk_size"] for item in plan(config)["runs"]], [32] * 3)
+
+    def test_invalid_chunk_overrides_are_rejected(self):
+        for changes in ({"lno": 0}, {"unknown": 64}, {"lsm": 64}, {"unet": 64}):
+            config = load_config()
+            config["execution"]["pair_chunk_size"].update(changes)
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate_config(config)
+
+    def test_checkpoint_compatibility_is_limited_to_reviewed_sources(self):
+        current = source_manifest()
+        pair = read_json(ROOT / "compatible_sources.json")
+        self.assertEqual(pair["current"], canonical_hash(current))
+        self.assertNotEqual(pair["previous"], pair["current"])
+        self.assertTrue(compatible_sources(current, current))
+        self.assertFalse(compatible_sources({**current, "training.py": "changed"}, current))
+
     def test_only_paper_models_and_external_files_are_checked(self):
-        from ..protocol import MODEL_NAMES, read_json
+        from ..protocol import MODEL_NAMES
         self.assertEqual(set(MODEL_NAMES), set(SOURCES))
         self.assertEqual(set(MODEL_NAMES), set(read_json(ROOT / "configs/model_specs.json")))
         self.assertEqual(len(BUNDLED), 9)

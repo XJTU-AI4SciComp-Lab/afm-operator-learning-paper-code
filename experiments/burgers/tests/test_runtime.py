@@ -92,10 +92,13 @@ class RuntimeTests(unittest.TestCase):
         with patch.object(worker, "build", factory), patch.object(worker, "save_checkpoint", stopping_save):
             with self.assertRaises(SimulatedStop):
                 worker.execute(interrupted, "fno", _testing=True)
+        # A new launch without --pair-chunk must honor the previous run's chunk.
+        interrupted["execution"]["pair_chunk_size"] = load_config()["execution"]["pair_chunk_size"]
         with patch.object(worker, "build", factory):
             worker.execute(interrupted, "fno", resume=True, _testing=True)
         resumed_dir = run_directory(interrupted, "fno")
         resumed = torch.load(resumed_dir / "last.pt", weights_only=True)
+        self.assertEqual(resumed["execution_history"][-1]["execution"]["pair_chunk_size"], 3)
         for key in final["model_state"]:
             torch.testing.assert_close(final["model_state"][key], resumed["model_state"][key], rtol=0, atol=0)
         self.assertEqual(resumed["global_step"], 4)

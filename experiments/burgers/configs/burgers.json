@@ -55,7 +55,12 @@
   "execution": {
     "device": "auto",
     "num_workers": 0,
-    "pair_chunk_size": 1280,
+    "pair_chunk_size": {
+      "default": 1280,
+      "transolver": 128,
+      "linearno": 64,
+      "lno": 64
+    },
     "activation_checkpointing": true,
     "precision": "fp32",
     "amp": false,

@@ -77,6 +77,15 @@ def load_config(path=None):
     return config
 
 
+def execution_for(config, model):
+    """Resolve paper defaults or an explicit --pair-chunk for one worker."""
+    execution = config["execution"].copy()
+    chunks = execution["pair_chunk_size"]
+    if isinstance(chunks, dict):
+        execution["pair_chunk_size"] = chunks.get(model, chunks["default"])
+    return execution
+
+
 def validate_config(config):
     if config.get("schema_version") != 1 or config.get("seed") != 42:
         raise ValueError("This formal comparison is fixed to schema 1 and seed42")
@@ -98,16 +107,22 @@ def validate_config(config):
     for key, value in {"precision": "fp32", "amp": False, "tf32": False}.items():
         if execution.get(key) != value:
             raise ValueError(f"execution.{key} must be {value}")
-    for key in ("pair_chunk_size", "num_workers"):
-        value = execution.get(key)
-        if type(value) is not int or value < (0 if key == "num_workers" else 1):
-            raise ValueError(f"Invalid execution.{key}")
+    if type(execution["num_workers"]) is not int or execution["num_workers"] < 0:
+        raise ValueError("Invalid execution.num_workers")
+    chunks = execution["pair_chunk_size"]
+    if not isinstance(chunks, dict):
+        chunks = {"default": chunks}
+    if "default" not in chunks or set(chunks) - {"default", *MODEL_NAMES}:
+        raise ValueError("Expected a default and known model names in execution.pair_chunk_size")
+    if any(type(n) is not int or n < 1 for n in chunks.values()):
+        raise ValueError("Invalid execution.pair_chunk_size")
     if type(execution.get("activation_checkpointing")) is not bool:
         raise ValueError("activation_checkpointing must be boolean")
     if type(config["evaluation"].get("batch_size")) is not int or config["evaluation"]["batch_size"] < 1:
         raise ValueError("evaluation.batch_size must be positive")
-    if {"lsm", "unet"}.intersection(selected) and execution["pair_chunk_size"] < 1280:
-        raise ValueError("LSM/U-Net BatchNorm requires all 1280 state pairs in the normal batch; select other models for smaller --pair-chunk")
+    for model in {"lsm", "unet"}.intersection(selected):
+        if execution_for(config, model)["pair_chunk_size"] < 1280:
+            raise ValueError("LSM/U-Net BatchNorm requires all 1280 state pairs in the normal batch")
     return config
 
 
@@ -139,6 +154,14 @@ def identity(config, model, dataset, sources):
                            "data": dataset, "source_code": sources})
 
 
+def compatible_sources(saved, current):
+    """Accept only identical sources or the reviewed pair of complete release manifests."""
+    if saved == current:
+        return True
+    pair = read_json(ROOT / "compatible_sources.json")
+    return pair == {"previous": canonical_hash(saved), "current": canonical_hash(current)}
+
+
 def plan(config, *, resume=False, evaluate_only=False):
     validate_config(config)
     plans = []
@@ -156,7 +179,8 @@ def plan(config, *, resume=False, evaluate_only=False):
             action = "resume" if checkpoint.is_file() else "train"
         else:
             action = "occupied" if occupied else "train"
-        plans.append({"model": model, "seed": 42, "action": action, "run_dir": str(directory)})
+        plans.append({"model": model, "seed": 42, "action": action, "run_dir": str(directory),
+                      "pair_chunk_size": execution_for(config, model)["pair_chunk_size"]})
     return {"read_only": True, "data": str(data_path(config)), "data_exists": data_path(config).is_file(),
             "updates_per_epoch": math.ceil(9000 / 32), "total_updates_per_model": 141000,
             "pair_uses_per_model": 180000000, "runs": plans}

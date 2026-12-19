@@ -29,7 +29,7 @@ def main():
     parser.add_argument("--data", type=Path, help="Override the prepared HDF5 path.")
     parser.add_argument("--device", help="Default: auto (first visible CUDA device, otherwise CPU). Smoke tests default to CPU.")
     parser.add_argument("--resume", action="store_true", help="Continue training from the last complete epoch.")
-    parser.add_argument("--pair-chunk", type=int, help="Pairs per forward pass. LSM and U-Net require 1280.")
+    parser.add_argument("--pair-chunk", type=int, help="Override the paper chunk size for all selected models.")
     parser.add_argument("--experiment", help="Optional independent run directory name under outputs/.")
     args = parser.parse_args()
     if args.resume and not args.train:
@@ -63,7 +63,7 @@ def main():
             if device == "auto":
                 import torch
                 device = "cuda" if torch.cuda.is_available() else "cpu"
-            smoke(config["models"], device)
+            smoke(config, device)
             return
         proposed = plan(config, resume=args.resume, evaluate_only=args.evaluate_only)
         if not (args.train or args.evaluate_only):

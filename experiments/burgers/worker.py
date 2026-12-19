@@ -21,8 +21,9 @@ from torch.utils.data import DataLoader
 from .data import Normalization, Trajectories, fit_normalization, inspect_data
 from .evaluate import evaluate_model
 from .models import build
-from .protocol import (data_path, identity, inside_output, read_json, run_directory,
-                       sha256, source_manifest, validate_config, write_json)
+from .protocol import (canonical_hash, compatible_sources, data_path, execution_for, identity,
+                       inside_output, read_json, run_directory, sha256, source_manifest,
+                       validate_config, write_json)
 from .training import (build_optimizer, capture_rng, parameter_count, restore_rng,
                        seed_everything, update_batch)
 
@@ -52,18 +53,31 @@ def execute(config, model_name, *, resume=False, evaluate_only=False, _testing=F
     if not _testing:
         from .data import verify_paper_data
         verify_paper_data(data_path(config), dataset["file_sha256"])
-    sources = source_manifest()
-    signature = identity(config, model_name, dataset, sources)
+    current_sources = source_manifest()
+    sources = current_sources
     saved = None
     if resume or evaluate_only:
         if not checkpoint_path.is_file():
             raise FileNotFoundError(checkpoint_path)
         saved = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        if not compatible_sources(saved.get("source_hashes"), current_sources):
+            raise ValueError("Checkpoint identity differs: source code changed")
+        # Keep the original run identity for its checkpoint, manifest and metrics.
+        sources = saved["source_hashes"]
+    signature = identity(config, model_name, dataset, sources)
+    if saved is not None:
         if saved.get("signature") != signature or saved.get("model_name") != model_name:
             raise ValueError("Checkpoint identity differs: source, model, data or scientific protocol changed")
         normalization = Normalization.from_state(saved["normalization"])
     else:
         normalization = fit_normalization(data_path(config), config["data"]["train_samples"])
+    execution = execution_for(config, model_name)
+    # Continue an existing run with its recorded chunk unless the caller supplied --pair-chunk.
+    if resume and isinstance(config["execution"]["pair_chunk_size"], dict):
+        execution["pair_chunk_size"] = saved["config"]["execution"]["pair_chunk_size"]
+    config = dict(config, models=[model_name], execution=execution)
+    if not _testing:
+        validate_config(config)
     model = build(model_name, coordinates).to(device)
     if saved:
         model.load_state_dict(saved["model_state"], strict=True)
@@ -73,7 +87,6 @@ def execute(config, model_name, *, resume=False, evaluate_only=False, _testing=F
     test_data = Trajectories(data_path(config), train_samples, train_samples + test_samples)
     sampler = torch.Generator().manual_seed(42)
     training = config["training"]
-    execution = config["execution"]
     batches = math.ceil(train_samples / training["batch_size"])
     train_loader = DataLoader(train_data, batch_size=training["batch_size"], shuffle=True, generator=sampler,
                               drop_last=False, num_workers=execution["num_workers"], pin_memory=device.type == "cuda")
@@ -108,6 +121,7 @@ def execute(config, model_name, *, resume=False, evaluate_only=False, _testing=F
     directory.mkdir(parents=True, exist_ok=True)
     invocation = {"mode": "evaluate" if evaluate_only else ("resume" if resume else "train"),
                   "execution": execution, "device": str(device), "epoch_loaded": epoch,
+                  "source_manifest_sha256": canonical_hash(current_sources),
                   "python": sys.version, "torch": str(torch.__version__),
                   "device_name": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU"}
     write_json(directory / "latest_invocation.json", invocation)

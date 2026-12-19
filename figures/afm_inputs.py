@@ -138,8 +138,15 @@ def _case(args, task, variant, index):
         finally:
             test.close()
     else:
+        from afm.data.provenance import collect_data_manifest, inspect_data_source, reference_sources
+
         normalizer = normalization_from_state(state["normalization"])
-        fields = torch.load(args.repo / config["data"]["test_file"], map_location="cpu", weights_only=True)
+        path = args.repo / config["data"]["test_file"]
+        record = inspect_data_source(path, repo_root=args.repo, references=reference_sources(args.repo),
+                                     darcy_split="test")
+        if record["verification"] == "unverified":
+            collect_data_manifest(config, repo_root=args.repo)
+        fields = torch.load(path, map_location="cpu", weights_only=True)
         initial = fields["x"][index].float()
         x = normalizer.encode_input(initial[None, None])
         physical = initial.numpy()

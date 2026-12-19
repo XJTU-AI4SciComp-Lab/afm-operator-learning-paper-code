@@ -122,6 +122,10 @@ def resolve_data_splits(config: Mapping[str, Any], *, repo_root: Path | None = N
     if mode == "single_file" and sum(counts.values()) > shapes[paths["train"]][0]:
         raise ValueError(f"single-file train/test ranges overlap: requested {sum(counts.values())} samples, available {shapes[paths['train']][0]}")
     root = (ROOT if repo_root is None else Path(repo_root)).resolve()
+    if mode == "paired_files" and task == "darcy":
+        from .provenance import collect_data_manifest
+
+        collect_data_manifest(config, repo_root=root)
     result = {}
     for split, path in paths.items():
         available = shapes[path][0]
