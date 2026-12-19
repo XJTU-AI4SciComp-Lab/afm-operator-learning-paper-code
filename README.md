@@ -92,3 +92,8 @@ The summary checks the three seeds, the epoch 500 checkpoint, the test split and
 ## Environment
 
 We trained each model on one NVIDIA GeForce RTX 5090 with Python 3.11.16 and PyTorch `2.11.0+cu128` in FP32, with AMP and TF32 disabled. See [pyproject.toml](pyproject.toml) for compatible dependency versions.
+
+## License
+
+The original AFM code is released under the [MIT License](LICENSE).
+Third-party baseline implementations retain their [original licenses](experiments/burgers/licenses/). See the [source list](experiments/burgers/sources.json) for attribution.
