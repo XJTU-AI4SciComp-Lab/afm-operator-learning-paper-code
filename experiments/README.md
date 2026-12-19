@@ -12,7 +12,7 @@ Use `--resume` to continue a queue from the latest checkpoints, including after 
 
 ## Gates and spectral parameterization · Table 3
 
-The independent gates and the four-expert model in Table 4 use the same [Table 2 runs](../README.md#reproduction). If these runs are already available, reuse their output directories. All other variants train independently.
+The independent-gate AFM in Table 3 and the four-expert AFM in Table 4 reuse the [main runs from Table 2](../README.md#reproduction). All other variants train independently.
 
 | Variant | Change from the main model |
 |---|---|
@@ -21,7 +21,9 @@ The independent gates and the four-expert model in Table 4 use the same [Table 2
 | `nogate` | Set both multipliers to one |
 | `reciprocal_exp_tanh` | Use reciprocal gates with bounded log amplitude |
 | `reciprocal_exp` | Remove the bound on the log amplitude |
-| `direct` | Learn a complex matrix at each stored frequency, keeping independent gates |
+| `direct` | Keep independent gates and learn a separate complex matrix at each stored frequency |
+
+The `direct` variant also changes the initialization and removes the Frobenius norm bound on the experts. Table 3 compares the two spectral parameterizations as a whole.
 
 ```sh
 python -m afm train darcy --variant symmetric fixed_rff nogate reciprocal_exp_tanh direct --resume
@@ -36,6 +38,8 @@ python -m afm train navier_stokes --variant reciprocal_exp
 ```
 
 ## Expert count · Table 4
+
+On Darcy, four experts gave the lowest mean relative L² error among the five counts tested (1, 2, 4, 8 and 16). The command below trains the four remaining configurations.
 
 ```sh
 python -m afm train darcy --variant experts_1 experts_2 experts_8 experts_16 --resume

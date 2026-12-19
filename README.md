@@ -28,7 +28,7 @@ Among the models in Table 2, AFM achieved the lowest mean relative L² error on 
 
 Each entry reports the mean ± sample standard deviation across seeds 42, 43 and 44. We average physical-space errors over test samples, scoring each forecast as a whole. AFM predicts 40 steps from the initial state on Burgers and frames 11–20 from frames 1–10 on Navier–Stokes.
 
-[Per-seed results](results/reference.csv) · [Checkpoint verification](results/verification.md)
+[Per-seed results](results/reference.csv) · [Checkpoint verification](results/verification.md) · [Plot Figures 2–4](figures/README.md)
 
 See [Additional experiments](experiments/README.md) for the single-frame forecast, gate and spectral ablations, expert counts, resolution transfer (Tables 3–5) and Burgers baselines.
 
