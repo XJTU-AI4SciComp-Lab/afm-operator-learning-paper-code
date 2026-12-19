@@ -30,6 +30,8 @@ Each entry reports the mean ± sample standard deviation across seeds 42, 43 and
 
 [Per-seed results](results/reference.csv) · [Checkpoint verification](results/verification.md)
 
+See [Additional experiments](experiments/README.md) for the single-frame forecast, gate and spectral ablations, expert counts, resolution transfer (Tables 3–5) and Burgers baselines.
+
 ## Installation
 
 Install from the repository root with Python 3.10 or later.

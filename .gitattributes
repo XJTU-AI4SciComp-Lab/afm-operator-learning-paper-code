@@ -1,0 +1,3 @@
+# The Burgers checkpoint manifest hashes the source and configuration files.
+experiments/burgers/** text=auto eol=lf
+*.npy binary

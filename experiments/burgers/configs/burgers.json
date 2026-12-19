@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "run_name": "burgers_baselines",
+  "seed": 42,
+  "models": [
+    "fno",
+    "ffno",
+    "uno",
+    "lsm",
+    "transolver",
+    "linearno",
+    "lno",
+    "oformer",
+    "mwt",
+    "mgno",
+    "unet",
+    "amfno",
+    "hpm",
+    "gnot"
+  ],
+  "data": {
+    "file": "../../data/burgers/1D_Burgers_Sols_Nu0.001_41x256.hdf5",
+    "train_samples": 9000,
+    "test_samples": 1000,
+    "frames": 41,
+    "spatial_points": 256,
+    "time_step": 0.05,
+    "split": "first_train_last_test",
+    "normalization_eps": 1e-05
+  },
+  "training": {
+    "epochs": 500,
+    "batch_size": 32,
+    "drop_last": false,
+    "K": 1,
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "grad_clip": 1.0,
+    "loss": "physical_relative_l2",
+    "scheduler": {
+      "type": "OneCycleLR",
+      "pct_start": 0.3,
+      "div_factor": 25,
+      "final_div_factor": 10000,
+      "cycle_momentum": false
+    }
+  },
+  "evaluation": {
+    "rollout_steps": 40,
+    "initial_frame": 0,
+    "checkpoint": "last.pt",
+    "batch_size": 8
+  },
+  "execution": {
+    "device": "auto",
+    "num_workers": 0,
+    "pair_chunk_size": 1280,
+    "activation_checkpointing": true,
+    "precision": "fp32",
+    "amp": false,
+    "tf32": false
+  }
+}

@@ -1,9 +1,10 @@
-"""Run one of the five paper benchmarks from a source checkout."""
+"""Run the AFM benchmarks and additional paper experiments."""
 
 import argparse
 from pathlib import Path
 
 from .summary import TASKS, print_summary
+from .experiments import TABLES, print_table, run_variants
 
 
 def main(argv=None):
@@ -13,6 +14,8 @@ def main(argv=None):
                                 ("evaluate", "Evaluate a final checkpoint.")):
         sub = actions.add_parser(action, help=description)
         sub.add_argument("task", choices=TASKS)
+        sub.add_argument("--variant", nargs="+", metavar="NAME",
+                         help="Additional experiments in experiments/README.md. Omit for Table 2.")
         sub.add_argument("--seed", type=int, help="Run one seed (default: all configured seeds).")
         if action == "train":
             sub.add_argument("--resume", action="store_true", help="Continue training from saved checkpoints.")
@@ -22,11 +25,17 @@ def main(argv=None):
     summary = actions.add_parser("summary", help="Report three-seed errors in paper units.")
     summary.add_argument("task", nargs="?", choices=TASKS, help="Default: all five tasks.")
     summary.add_argument("--reference", action="store_true", help="Summarize the archived seed means.")
+    summary.add_argument("--table", choices=TABLES, help="Additional results (single = Table 2 footnote).")
     args = parser.parse_args(argv)
     if args.action == "summary":
-        print_summary(args.task, reference=args.reference)
+        if args.table:
+            print_table(args.table, args.task, reference=args.reference)
+        else:
+            print_summary(args.task, reference=args.reference)
         return 0
 
+    if args.variant:
+        return run_variants(args, parser)
     options = ["--config", f"configs/{args.task}.yaml"]
     if args.seed is not None:
         if not 0 <= args.seed < 2**32:

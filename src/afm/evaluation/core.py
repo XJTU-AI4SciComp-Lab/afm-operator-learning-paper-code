@@ -76,8 +76,8 @@ def _score(model, loader, config, normalization, device):
 
 
 def evaluate_run(config_path, run_dir, *, checkpoint=None, device=None, expected_seed=None,
-                 external_output: tuple[Path, str] | None = None):
-    config = _load_yaml(Path(config_path))
+                 external_output: tuple[Path, str] | None = None, config_override=None):
+    config = copy.deepcopy(config_override) if config_override is not None else _load_yaml(Path(config_path))
     if device is not None:
         config["device"] = device
     configure_runtime(config)
@@ -90,6 +90,8 @@ def evaluate_run(config_path, run_dir, *, checkpoint=None, device=None, expected
     task = config["task"]
     if payload["config"]["task"] != task:
         raise ValueError("Checkpoint and requested task differ")
+    if payload["config"].get("ablation") != config.get("ablation"):
+        raise ValueError("Checkpoint and requested ablation differ")
     if payload["epoch"] != config["training"]["epochs"]:
         raise ValueError("Paper evaluation requires the final configured training epoch")
     model = build_model(config, device=device, seed=seed).eval()
@@ -110,6 +112,8 @@ def evaluate_run(config_path, run_dir, *, checkpoint=None, device=None, expected
     try:
         result, sample_ids, errors = _score(model, loader, config, payload["normalization"], device)
         result["seed"] = seed
+        if "ablation" in config:
+            result["variant"] = config["ablation"]["variant"]
         result["checkpoint_epoch"] = payload["epoch"]
         result["data_split"] = loader.dataset.split_metadata
         output = Path(run_dir) / "evaluation"

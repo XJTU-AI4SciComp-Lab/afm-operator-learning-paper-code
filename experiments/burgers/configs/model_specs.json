@@ -1,0 +1,233 @@
+{
+  "fno": {
+    "width": 64,
+    "depth": 4,
+    "modes": 16,
+    "input_features": 4,
+    "head": [
+      64,
+      128,
+      1
+    ],
+    "activation": "relu",
+    "padding": 0,
+    "source_configuration": "official historical Burgers FNO1d"
+  },
+  "ffno": {
+    "width": 64,
+    "depth": 24,
+    "modes": 16,
+    "input_features": 4,
+    "factor": 4,
+    "share_weight": true,
+    "share_fork": false,
+    "ff_weight_norm": true,
+    "n_ff_layers": 2,
+    "gain": 0.1,
+    "dropout": 0.0,
+    "in_dropout": 0.0,
+    "layer_norm": false,
+    "use_fork": false,
+    "mode": "full",
+    "head": [
+      64,
+      128,
+      1
+    ],
+    "source_configuration": "official torus_li/markov/24_layers, single-axis adaptation"
+  },
+  "uno": {
+    "width": 32,
+    "depth": 7,
+    "input_features": 3,
+    "factor": 0.75,
+    "padding": 0,
+    "normalize": false,
+    "grids": [
+      256,
+      192,
+      128,
+      64,
+      64,
+      128,
+      192,
+      256
+    ],
+    "block_output_channels": [
+      48,
+      96,
+      192,
+      192,
+      96,
+      48,
+      32
+    ],
+    "modes": [
+      22,
+      14,
+      6,
+      6,
+      6,
+      14,
+      22
+    ],
+    "head": [
+      64,
+      128,
+      1
+    ],
+    "interpolation": "linear, align_corners=True",
+    "source_configuration": "official NS UNO, native 1-D operator adaptation"
+  },
+  "lsm": {
+    "width": 64,
+    "heads": 8,
+    "num_basis": 12,
+    "num_token": 4,
+    "patch_size": 4,
+    "down_levels": 4,
+    "padding": "zeros",
+    "input_features": 4
+  },
+  "transolver": {
+    "hidden": 256,
+    "layers": 8,
+    "heads": 8,
+    "slices": 32,
+    "mlp_ratio": 1,
+    "reference_points": 8,
+    "padding": "zero"
+  },
+  "linearno": {
+    "hidden": 256,
+    "layers": 8,
+    "heads": 8,
+    "key_ratio": 32,
+    "mlp_ratio": 2,
+    "reference_points": 10,
+    "variant": "no_temp"
+  },
+  "lno": {
+    "hidden": 256,
+    "layers": 8,
+    "heads": 8,
+    "latent_tokens": 256,
+    "projector_layers": 2,
+    "attention": "Attention_Vanilla"
+  },
+  "oformer": {
+    "hidden": 96,
+    "encoder_layers": 4,
+    "encoder_heads": 1,
+    "decoder_heads": 8,
+    "decoder_head_dim": 96,
+    "pointwise_depth": 3,
+    "fourier_scale": 2
+  },
+  "mwt": {
+    "c": 16,
+    "k": 4,
+    "alpha": 10,
+    "nCZ": 2,
+    "L": 0,
+    "base": "legendre",
+    "input_features": 3,
+    "head": [
+      64,
+      128,
+      1
+    ],
+    "initializer": "xavier_normal (upstream output linear weights only)",
+    "source_configuration": "official KdV notebook MWT1d"
+  },
+  "mgno": {
+    "width": 32,
+    "layers": 5,
+    "levels": 5,
+    "iterations": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        0
+      ]
+    ],
+    "bias": true,
+    "use_res": false,
+    "elementwise_affine": true,
+    "input_features": 3
+  },
+  "unet": {
+    "width": 32,
+    "down_levels": 4,
+    "activation": "tanh",
+    "input_features": 3
+  },
+  "amfno": {
+    "width": 32,
+    "depth": 4,
+    "frequency_embedding_dimension": 32,
+    "frequency_kernel_hidden": 64,
+    "spectral_bins": 129,
+    "input_features": 4,
+    "block_mlp": [
+      32,
+      128,
+      32
+    ],
+    "head": [
+      32,
+      128,
+      1
+    ],
+    "padding": 0,
+    "dropout": 0.0,
+    "source_configuration": "official supplementary CFD1d FNO1dMLP defaults"
+  },
+  "hpm": {
+    "width": 256,
+    "layers": 5,
+    "heads": 8,
+    "freq_num": 32,
+    "mlp_ratio": 1,
+    "unified_pos": false,
+    "spectral_pos_embedding": 0,
+    "Time_Input": false,
+    "dropout": 0.0,
+    "input_features": 4,
+    "basis": "upstream_onedim_spectral_meshes"
+  },
+  "gnot": {
+    "n_hidden": 64,
+    "n_layers": 2,
+    "n_head": 1,
+    "n_experts": 2,
+    "n_inner": 4,
+    "mlp_layers": 2,
+    "attn_type": "linear",
+    "act": "gelu",
+    "ffn_dropout": 0.0,
+    "attn_dropout": 0.0,
+    "horiz_fourier_dim": 0,
+    "space_dim": 1,
+    "trunk_size": 3,
+    "branch_sizes": [
+      4
+    ],
+    "output_size": 1
+  }
+}

@@ -449,7 +449,7 @@ def _run_seed(config: dict[str, Any], config_path: Path, seed: int, resume: Path
 def run(config_path: Path, *, seeds: list[int] | None = None, resume: Path | None = None,
         model_factory: Callable[..., torch.nn.Module] | None = None,
         evaluation_runner: Callable[..., Any] | None = None,
-        config_override: dict[str, Any] | None = None) -> int:
+        config_override: dict[str, Any] | None = None, evaluate_after: bool = True) -> int:
     config = copy.deepcopy(config_override) if config_override is not None else _load_yaml(config_path)
     if config.get("task") == "pipe":
         from afm.pipe.training import run as run_pipe
@@ -473,7 +473,8 @@ def run(config_path: Path, *, seeds: list[int] | None = None, resume: Path | Non
         # Evaluate the saved final weights, using their training statistics.
         from afm.evaluation import evaluate_run
 
-        (evaluation_runner or evaluate_run)(config_path.resolve(), run_dir)
+        if evaluate_after:
+            (evaluation_runner or evaluate_run)(config_path.resolve(), run_dir)
     return 0
 
 

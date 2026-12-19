@@ -218,6 +218,8 @@ def _write_scores(config, seed, epoch, run_dir, model, test_data, normalizer, de
         'per_step_mean_relative_l2': per_step.double().mean(dim=0).tolist(),
         'evaluation_seconds': evaluation_seconds,
     }
+    if 'ablation' in config:
+        metrics.update(task=config['task'], variant=config['ablation']['variant'])
     if checkpoint_sha256 is not None:
         metrics['checkpoint_sha256'] = checkpoint_sha256
     if history is not None:
@@ -251,7 +253,8 @@ def evaluate(config, seed, device, run_dir, test_data, *, checkpoint=None, check
                          history=state['history'], checkpoint_name=checkpoint.name, checkpoint_sha256=checkpoint_sha256)
 
 
-def train(config, seed, device, run_dir, train_data, test_data, normalizer, *, resume=False, stop_after_epoch=None):
+def train(config, seed, device, run_dir, train_data, test_data, normalizer, *,
+          resume=False, stop_after_epoch=None, evaluate_after=True):
     """Run from scratch or resume an atomically published epoch checkpoint."""
     _prepare(seed)
     device, run_dir = torch.device(device), Path(run_dir)
@@ -311,6 +314,6 @@ def train(config, seed, device, run_dir, train_data, test_data, normalizer, *, r
         _json(run_dir / 'history.json', history)
         print(f'seed {seed} epoch {epoch}/{epochs}: loss {mean_loss:.8f}, updates {epoch * steps}, '
               f'training {epoch_seconds:.3f}s', flush=True)
-    if until == epochs:
+    if until == epochs and evaluate_after:
         return _write_scores(config, seed, epochs, run_dir, model, test_data, normalizer, device, history=history)
     return {'seed': seed, 'epoch': history[-1]['epoch'], 'updates': history[-1]['updates']}

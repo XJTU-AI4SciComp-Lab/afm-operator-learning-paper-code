@@ -1,0 +1,270 @@
+{
+  "fno": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/neuraloperator/neuraloperator/ffcfef3e13879235d222a1f25f7ebf9b34260f3e/fourier_1d.py",
+        "sha256": "5cbfbd2383c44ac51b7890846a5158900de0421453ccc6ed2715d54d78b6a387"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/neuraloperator/neuraloperator/ffcfef3e13879235d222a1f25f7ebf9b34260f3e/LICENSE",
+        "sha256": "7598f7976efc7f5db29a190605de7b05291f8dfe459d6912454fd0e9f2bd6876"
+      }
+    ],
+    "license_file": "licenses/fno.txt"
+  },
+  "ffno": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/alasdairtran/fourierflow/82d1689e02c95f7656a7eaa1d88d0ab407b2483d/fourierflow/modules/factorized_fno/grid_2d.py",
+        "sha256": "5fb04956e5caa1b8b60eed2e1bfd6a2f523ddd980c196514fa790eb64a57de79"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/alasdairtran/fourierflow/82d1689e02c95f7656a7eaa1d88d0ab407b2483d/fourierflow/modules/feedforward.py",
+        "sha256": "8cb7960fcb3eea6c76c1830fb893b9bc28ffd35a63ea1a0388c2c9a19a6b44dc"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/alasdairtran/fourierflow/82d1689e02c95f7656a7eaa1d88d0ab407b2483d/fourierflow/modules/linear.py",
+        "sha256": "e7018f3abde71bc2ba822a4f454d628f707d1099f81d7cd841aa9f2ee6bb0655"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/alasdairtran/fourierflow/82d1689e02c95f7656a7eaa1d88d0ab407b2483d/experiments/torus_li/markov/24_layers/config.yaml",
+        "sha256": "2499f082b72d4434b12df7082fb3fdc6090f0ba95b58c88bffe2192ad3ad4e16"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/alasdairtran/fourierflow/82d1689e02c95f7656a7eaa1d88d0ab407b2483d/LICENSE",
+        "sha256": "899f596f50b1c994935cc35738b573f782ccb6de6fb120f740f1d804c9b5b975"
+      }
+    ],
+    "license_file": "licenses/ffno.txt"
+  },
+  "uno": {
+    "license": "BSD-2-Clause",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/ashiq24/UNO/19462d82729ef64ef7b9e97056ddcaaf3044ad47/integral_operators.py",
+        "sha256": "89e5f51d7fc5c5fa1fbe5357c0e2d770b717053b6e25e93f4f2eaf9b04d2db52"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/ashiq24/UNO/19462d82729ef64ef7b9e97056ddcaaf3044ad47/navier_stokes_uno2d.py",
+        "sha256": "b66dc6c8215e33d72d31b1dfa29ad041558c967db77b78a2721d96b02d8b1876"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/ashiq24/UNO/19462d82729ef64ef7b9e97056ddcaaf3044ad47/ns_uno2d_main.py",
+        "sha256": "15dac20bc540a5e466649b89ace9d416634dc274735ca78bc79d42e9c29e6ca1"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/ashiq24/UNO/19462d82729ef64ef7b9e97056ddcaaf3044ad47/LICENSE",
+        "sha256": "ab4dd081d7897cd3a440a90a500f872f4b54475c071f7b761b283b0d5475fe9a"
+      }
+    ],
+    "license_file": "licenses/uno.txt"
+  },
+  "lsm": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Latent-Spectral-Models/ae99d00e1c214e9a3372c1b2c3da468a30d5fe79/models/LSM_2D.py",
+        "sha256": "c387a05164c7e37943784fe93db5859ba61d750b51ec14fd7efbbab16209221a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Latent-Spectral-Models/ae99d00e1c214e9a3372c1b2c3da468a30d5fe79/LICENSE",
+        "sha256": "b4fd686c1b32b8d1b5bd26c9811c697a61ec5237ab6b682a58704bd0af036c22"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Latent-Spectral-Models/ae99d00e1c214e9a3372c1b2c3da468a30d5fe79/scripts/ns_lsm.sh",
+        "sha256": "fc6c2023a399bc36a27f6c7fb6823ba1924baef8728c990bedb603febf41975b"
+      }
+    ],
+    "license_file": "licenses/lsm.txt"
+  },
+  "transolver": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Transolver/75e0f67643806a81cd1d3f6adc88dd8c02416fe7/PDE-Solving-StandardBenchmark/model/Embedding.py",
+        "sha256": "1371e3c234d2d29be783ee817ecc7e65e8e0b36024b95b6c3c256b2054a9720d"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Transolver/75e0f67643806a81cd1d3f6adc88dd8c02416fe7/PDE-Solving-StandardBenchmark/model/Physics_Attention.py",
+        "sha256": "4fc710f6f96788fb59cb19fab8d64873d3d16e9e182f12a544d451c74c548cc7"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Transolver/75e0f67643806a81cd1d3f6adc88dd8c02416fe7/PDE-Solving-StandardBenchmark/model/Transolver_Structured_Mesh_2D.py",
+        "sha256": "d4b0db8a52c26ba6433f45a232947b380dfbaa4a31eac413a5e03fbef151acfc"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Transolver/75e0f67643806a81cd1d3f6adc88dd8c02416fe7/PDE-Solving-StandardBenchmark/scripts/Transolver_NS.sh",
+        "sha256": "0c1758806c5a5c57f8cd013d5c5900ce17172cfaf3ef60c993e39a7c647460d6"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thuml/Transolver/75e0f67643806a81cd1d3f6adc88dd8c02416fe7/LICENSE",
+        "sha256": "2c919cd03fa823bf7eefc00a957ff8324c865cd22aa5285e563dc4b558084f25"
+      }
+    ],
+    "license_file": "licenses/transolver.txt"
+  },
+  "linearno": {
+    "license": null,
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/HiPRL/LinearNO/3f2b80df13c17a09e250f2ebe4d4ecdfd4acf269/Standard_PDE_Benchmark/model/Embedding.py",
+        "sha256": "e3a4f71c4378b7cce09a43b8c306d6d8a17edb4cd69db5eb069e55a57d2affe2",
+        "local_file": "linearno/Embedding.py"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/HiPRL/LinearNO/3f2b80df13c17a09e250f2ebe4d4ecdfd4acf269/Standard_PDE_Benchmark/model/LinearAttnNeuralOperator.py",
+        "sha256": "2019eacb9c6b61b3b7ede6a94e4ebfa3acb6ab95b25c1ab22299ab3dcc6c79d6",
+        "local_file": "linearno/LinearAttnNeuralOperator.py"
+      }
+    ]
+  },
+  "lno": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/L-I-M-I-T/LatentNeuralOperator/771a874086b84133f70b6173f92230db0ad95b78/LNO-PyTorch/ForwardProblem/module/model.py",
+        "sha256": "0683485a8789b1bf2d29daf981861c0eeb7409712106dd6428ec13da5cf9591a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/L-I-M-I-T/LatentNeuralOperator/771a874086b84133f70b6173f92230db0ad95b78/LNO-PyTorch/ForwardProblem/configs/LNO_time_NS2d.jsonc",
+        "sha256": "18fd0bbdfc93f84d026f01b28c624d365b5889288818db9c5a8b15c90f3cb98a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/L-I-M-I-T/LatentNeuralOperator/771a874086b84133f70b6173f92230db0ad95b78/LICENSE",
+        "sha256": "e00f012d28bb21901afcaf489193e6d965644c7c482b1b7da431b66c1d6e0778"
+      }
+    ],
+    "license_file": "licenses/lno.txt"
+  },
+  "oformer": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/BaratiLab/OFormer/f1111b3c634893329e14e47e8903e421dd726a0c/uniform_grids/nn_module/attention_module.py",
+        "sha256": "4cf124a9d5f2f6688408c88c269e3185190e33290c5c5284791f9827dda08c8f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/BaratiLab/OFormer/f1111b3c634893329e14e47e8903e421dd726a0c/uniform_grids/nn_module/cnn_module.py",
+        "sha256": "11fcbfd7398a0e3f6763362c944eb719d8cd3fde3e820dcfb28146b18f575fcf"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/BaratiLab/OFormer/f1111b3c634893329e14e47e8903e421dd726a0c/uniform_grids/nn_module/encoder_module.py",
+        "sha256": "a0bcf389718de4f271609d39fa53c5edd30612c743fdbac6e3572ab487741547"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/BaratiLab/OFormer/f1111b3c634893329e14e47e8903e421dd726a0c/uniform_grids/nn_module/decoder_module.py",
+        "sha256": "f6581892938c9a27cc2f3e49e35eb9e32385fef527affd9642dfa8453366a11b"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/BaratiLab/OFormer/f1111b3c634893329e14e47e8903e421dd726a0c/uniform_grids/train_burgers.py",
+        "sha256": "fffd4b463d693cfe67d6a4d29c6fb3e66021f132c95230c08b56fbb9d3dbdf2a"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/BaratiLab/OFormer/f1111b3c634893329e14e47e8903e421dd726a0c/LICENSE",
+        "sha256": "fccaaedad8a1e8803e37b260a376d918b9a9fa6c940ffc09df158a8f592d81a2"
+      }
+    ],
+    "license_file": "licenses/oformer.txt"
+  },
+  "mwt": {
+    "license": null,
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/gaurav71531/mwt-operator/4b0770c0987a325b5a18775a0bdb63ab6d69435e/models/models.py",
+        "sha256": "474890dcf42044e01ef4f2095f8432bc7998b879f48ba3913517369e96733b95",
+        "local_file": "mwt/models.py"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/gaurav71531/mwt-operator/4b0770c0987a325b5a18775a0bdb63ab6d69435e/models/utils.py",
+        "sha256": "a65647803bac3f0ef776d3bec275ded8a7d97b61d76e323679a84969768746f1",
+        "local_file": "mwt/utils.py"
+      }
+    ]
+  },
+  "mgno": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/xlliu2017/MgNO/52b9f35fe511bc85364e5bb9c33d2f48fffbbf0e/models.py",
+        "sha256": "174ba2acbb8042d892cd76427db82d4d70f0ab047ec66034c52c67b6eed1c54c"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/xlliu2017/MgNO/52b9f35fe511bc85364e5bb9c33d2f48fffbbf0e/navier.py",
+        "sha256": "b88d02a0055c2b38c0c706292943450fea2185652e7c5afae5894b223ef3b9b6"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/xlliu2017/MgNO/52b9f35fe511bc85364e5bb9c33d2f48fffbbf0e/LICENSE.txt",
+        "sha256": "ea2b0fd96039d7a7ada2ec4d160926362bf5bad5f6e5a5a2bfe197038adfc834"
+      }
+    ],
+    "license_file": "licenses/mgno.txt"
+  },
+  "unet": {
+    "license": "MIT",
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/pdebench/PDEBench/4ff3e3a4aa1561721b5571fa3a048a0a463e0568/pdebench/models/unet/unet.py",
+        "sha256": "7c330da580f923944a4176c57e4ae3e17560ceb0f81fab3c6e76fb7c4fe6aa4b"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/pdebench/PDEBench/4ff3e3a4aa1561721b5571fa3a048a0a463e0568/LICENSE.txt",
+        "sha256": "53015b22f7d9eccb67ab5aeb991b1b705d367ee70efa2311d34e72d2a36b9cc9"
+      }
+    ],
+    "license_file": "licenses/unet.txt"
+  },
+  "amfno": {
+    "license": null,
+    "originals": [
+      {
+        "url": "https://proceedings.neurips.cc/paper_files/paper/2024/file/d06a797c436cd5136a6f45b063316278-Supplemental-Conference.zip",
+        "sha256": "de12ceaea8f69a2a4d9f45da57c9374aeade3c13c285afdd3fccb70f386b5c9c",
+        "local_file": "amfno/AM_FNO.py"
+      }
+    ]
+  },
+  "hpm": {
+    "license": null,
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/yuexihang/HPM/b25592279ce7c30a83eb1b271e794686229898a5/model/HPM_Irregular_Mesh.py",
+        "sha256": "2d3f71a8aac0ce6da19448cadda65c3e38bf4a1b7a8b44060db45d9505c1e3c4",
+        "local_file": "hpm/HPM_Irregular_Mesh.py"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/yuexihang/HPM/b25592279ce7c30a83eb1b271e794686229898a5/model/Embedding.py",
+        "sha256": "772a1fa630859249e36967a685fbd8604c2c4fca3704e5dfb9bfbba9632d422f",
+        "local_file": "hpm/Embedding.py"
+      }
+    ],
+    "basis": {
+      "sha256": "f696619a9d3d78da6d752747cfe0de0b48aadc727c37c92a2fcd8b162bc4f90e",
+      "source": "Frozen float32 matrix from onedim_spectral_meshes(256, 32) in the paper run. Machine-dependent eigensolver signs and ordering make fresh matrices unsuitable.",
+      "file": "models/assets/hpm_basis_n256_k32.npy",
+      "generator": "https://raw.githubusercontent.com/yuexihang/HPM/b25592279ce7c30a83eb1b271e794686229898a5/model/spectral_embedding/robust_spectral.py",
+      "generator_sha256": "4a30360718eaa91d8f6079007dd6df75fbc7bb8379910a03a6793a87536f78d6"
+    }
+  },
+  "gnot": {
+    "license": null,
+    "originals": [
+      {
+        "url": "https://raw.githubusercontent.com/thu-ml/GNOT/5ee2e6925a43f9a340a6016bad4da2c82a452cbe/models/mmgpt.py",
+        "sha256": "4e0440dc129c8649d439755097429b052b7376bdb00d007427a9d80502d8bcf8",
+        "local_file": "gnot/mmgpt.py"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thu-ml/GNOT/5ee2e6925a43f9a340a6016bad4da2c82a452cbe/models/mlp.py",
+        "sha256": "2489c039ae06087fa4ff4929071b1dff07bee1e29e0078c990d40e42345f1cb7",
+        "local_file": "gnot/mlp.py"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/thu-ml/GNOT/5ee2e6925a43f9a340a6016bad4da2c82a452cbe/utils.py",
+        "sha256": "58a3b6eca8b9c6e2a048f633f929f268caae7a3f4ef98e5c031f3de27e94a77a",
+        "local_file": "gnot/utils.py"
+      }
+    ]
+  }
+}

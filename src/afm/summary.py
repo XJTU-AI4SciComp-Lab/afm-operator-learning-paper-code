@@ -65,19 +65,26 @@ def _check_ns_samples(path, start, stop, mean_error):
         raise ValueError(f"Mean joint error in {path} does not match metrics.json")
 
 
-def _read_result(task, seed):
+def _read_result(task, seed, variant="main"):
     start, stop = TEST_RANGES[task]
     count = stop - start
     directory = ROOT / "outputs" / task
-    if task == "navier_stokes":
-        directory = directory / f"seed_{seed}"
-    else:
-        directory = directory / "main" / f"seed_{seed}" / "evaluation"
+    if variant != "main":
+        directory = ROOT / "outputs" / "experiments" / task / variant
+    elif task != "navier_stokes":
+        directory = directory / "main"
+    directory = directory / f"seed_{seed}"
+    if task != "navier_stokes":
+        directory = directory / "evaluation"
     path = directory / "metrics.json"
     if not path.is_file():
         raise SystemExit(f"Missing {path}. Evaluate all three seeds for {task} first.")
     metric = json.loads(path.read_text(encoding="utf-8"))
     _check_fields(path, metric, seed=seed)
+    if variant != "main":
+        _check_fields(path, metric, task=task, variant=variant)
+    elif metric.get("variant", "main") != "main":
+        raise ValueError(f"Unexpected ablation in the main results at {path}")
     if task == "navier_stokes":
         # This format is specific to the ten-frame history model.
         _check_fields(path, metric, format="afm-ns-10to1-v1", epoch=FINAL_EPOCH, n_test=count)
@@ -98,22 +105,26 @@ def _read_result(task, seed):
     return metric.get("relative_l2")
 
 
+def main_reference():
+    records = {}
+    with (ROOT / "results" / "reference.csv").open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            key = (row["task"], int(row["seed"]))
+            if key in records:
+                raise ValueError(f"Duplicate reference entry: {key}")
+            name, seed = key
+            if name not in TEST_RANGES or seed not in SEEDS:
+                raise ValueError(f"Unexpected reference entry: {key}")
+            start, stop = TEST_RANGES[name]
+            if int(row["test_samples"]) != stop - start:
+                raise ValueError(f"Invalid reference test count for {name}, seed {seed}")
+            records[key] = float(row["relative_l2"])
+    return records
+
+
 def print_summary(task=None, *, reference=False):
     tasks = (task,) if task else TASKS
-    records = {}
-    if reference:
-        with (ROOT / "results" / "reference.csv").open(encoding="utf-8", newline="") as handle:
-            for row in csv.DictReader(handle):
-                key = (row["task"], int(row["seed"]))
-                if key in records:
-                    raise ValueError(f"Duplicate reference entry: {key}")
-                name, seed = key
-                if name not in TEST_RANGES or seed not in SEEDS:
-                    raise ValueError(f"Unexpected reference entry: {key}")
-                start, stop = TEST_RANGES[name]
-                if int(row["test_samples"]) != stop - start:
-                    raise ValueError(f"Invalid reference test count for {name}, seed {seed}")
-                records[key] = float(row["relative_l2"])
+    records = main_reference() if reference else {}
 
     print("Task             Seeds     Mean (x1000)  Sample SD (x1000)")
     for name in tasks:

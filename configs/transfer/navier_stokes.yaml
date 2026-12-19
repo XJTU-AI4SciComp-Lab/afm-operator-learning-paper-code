@@ -1,0 +1,18 @@
+# Inherit the raw dataset, optimizer, schedule and AFM block settings
+# from configs/navier_stokes.yaml. Train on all 19 consecutive pairs.
+window_chunk_size: 128
+variants:
+  single_frame:
+    train_grid: 64
+    prenorm: true
+    eval_batch_size: 4
+  transfer_afm:
+    train_grid: 32
+    prenorm: false
+    eval_batch_size: 16
+  transfer_fno:
+    train_grid: 32
+    prenorm: false
+    eval_batch_size: 16
+    modes: 12
+    projection_channels: 128

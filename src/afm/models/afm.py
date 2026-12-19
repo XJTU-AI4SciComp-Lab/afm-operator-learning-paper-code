@@ -148,7 +148,24 @@ class TanhChannelGate(nn.Module):
         return gin, gout
 
 
-class MultiExpertSpectralConv2d(nn.Module):
+class SpectralConv2d(nn.Module):
+    """Common full-grid Fourier application for generated and direct kernels."""
+
+    def forward(self, value: torch.Tensor) -> torch.Tensor:
+        if value.ndim != 4:
+            raise ValueError(f"spectral operator expects [B,C,H,W], got {tuple(value.shape)}")
+        _, channels, height, width = value.shape
+        if channels != self.channels:
+            raise ValueError(f"expected {self.channels} channels, got {channels}")
+        if (height, width) != (self.height, self.width):
+            raise ValueError(f"spectral grid {(self.height, self.width)} does not match input {(height, width)}")
+        spectrum = torch.fft.rfft2(value, norm="ortho")
+        response = torch.einsum("bihw,iohw->bohw", spectrum, self._kernel())
+        response = _real_half_spectrum(response, height, width)
+        return torch.fft.irfft2(response, s=(height, width), norm="ortho")
+
+
+class MultiExpertSpectralConv2d(SpectralConv2d):
     """Full-grid coordinate-conditioned multi-expert Fourier convolution.
 
     The Fourier basis remains the native rFFT basis. A fixed random Fourier
@@ -209,8 +226,8 @@ class MultiExpertSpectralConv2d(nn.Module):
         scale = torch.where(nonzero, self.strength * torch.tanh(norm / self.strength) / norm, torch.ones_like(norm))
         return real * scale.unsqueeze(-1).unsqueeze(-1), imag * scale.unsqueeze(-1).unsqueeze(-1)
 
-    def _components(self, *, include_raw: bool) -> tuple[torch.Tensor, ...]:
-        hidden = self.trunk(self.rff_features_grid)
+    def _mix(self, features: torch.Tensor, *, include_raw: bool) -> tuple[torch.Tensor, ...]:
+        hidden = self.trunk(features)
         flat_weight_real = self.real_weight.reshape(self.experts * self.channels * self.channels, self.expert_hidden)
         flat_bias_real = self.real_bias.reshape(self.experts * self.channels * self.channels)
         flat_weight_imag = self.imag_weight.reshape(self.experts * self.channels * self.channels, self.expert_hidden)
@@ -232,10 +249,20 @@ class MultiExpertSpectralConv2d(nn.Module):
                 (weights * bounded_real).sum(dim=1),
                 (weights * bounded_imag).sum(dim=1),
             )
-        effective = mixed.reshape(self.height, self.width // 2 + 1, self.channels, self.channels).permute(2, 3, 0, 1).contiguous()
         if not include_raw:
-            return (effective,)
-        return effective, bounded.permute(1, 0, 2, 3).contiguous(), alpha, raw.permute(1, 0, 2, 3).contiguous()
+            return (mixed,)
+        return mixed, bounded.permute(1, 0, 2, 3).contiguous(), alpha, raw.permute(1, 0, 2, 3).contiguous()
+
+    def mix_features(self, features: torch.Tensor) -> torch.Tensor:
+        """Evaluate the learned [Q,C,C] matrices on any [Q,2*rff_features] grid."""
+        if features.ndim != 2 or features.shape[1] != 2 * self.rff_features:
+            raise ValueError(f"Expected [Q,{2 * self.rff_features}] frequency features")
+        return self._mix(features, include_raw=False)[0]
+
+    def _components(self, *, include_raw: bool) -> tuple[torch.Tensor, ...]:
+        mixed, *details = self._mix(self.rff_features_grid, include_raw=include_raw)
+        effective = mixed.reshape(self.height, self.width // 2 + 1, self.channels, self.channels).permute(2, 3, 0, 1).contiguous()
+        return effective, *details
 
     def components(self) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Return effective kernel, bounded experts, router weights and raw experts.
@@ -255,18 +282,16 @@ class MultiExpertSpectralConv2d(nn.Module):
         # diagnostics and explicitly requests those tensors.
         return self._components(include_raw=False)[0]
 
-    def forward(self, value: torch.Tensor) -> torch.Tensor:
-        if value.ndim != 4:
-            raise ValueError(f"spectral operator expects [B,C,H,W], got {tuple(value.shape)}")
-        _, channels, height, width = value.shape
-        if channels != self.channels:
-            raise ValueError(f"expected {self.channels} channels, got {channels}")
-        if (height, width) != (self.height, self.width):
-            raise ValueError(f"spectral grid {(self.height, self.width)} does not match input {(height, width)}")
-        spectrum = torch.fft.rfft2(value, norm="ortho")
-        response = torch.einsum("bihw,iohw->bohw", spectrum, self._kernel())
-        response = _real_half_spectrum(response, height, width)
-        return torch.fft.irfft2(response, s=(height, width), norm="ortho")
+    def kernel_spec(self) -> dict[str, Any]:
+        return {
+            "type": "multi_expert",
+            "experts": self.experts,
+            "strength": self.strength,
+            "bound": "expert_frobenius_soft_tanh",
+            "rff_features": self.rff_features,
+            "expert_hidden": self.expert_hidden,
+            "head_initialization": "independent_linear",
+        }
 
 
 class AFMBlock(nn.Module):
@@ -405,15 +430,7 @@ class AFMOperator(nn.Module):
             "initialization": "reference_isolated_component_seeds",
             "inverse_fft": {"normalization": "ortho", "real_spectrum": "project_hermitian_boundaries"},
             "coordinates": {key: self.coordinate_metadata[key] for key in ("type", "shape", "sha256")},
-            "kernels": [{
-                "type": "multi_expert",
-                "experts": block.spectral.experts,
-                "strength": block.spectral.strength,
-                "bound": "expert_frobenius_soft_tanh",
-                "rff_features": block.spectral.rff_features,
-                "expert_hidden": block.spectral.expert_hidden,
-                "head_initialization": "independent_linear",
-            } for block in self.blocks],
+            "kernels": [block.spectral.kernel_spec() for block in self.blocks],
         }
         # Do not add even a false key to legacy semantics: old checkpoints
         # compare these dictionaries exactly. Enabled Norm modules record
@@ -483,7 +500,12 @@ def build_model(config: Mapping[str, Any], device: str | torch.device | None = N
     ``seed`` selects both fixed RFF draws and the reference per-component
     parameter seeds. Construction preserves the caller's global RNG state.
     """
-    model = AFMOperator(config, seed=seed)
+    if "ablation" in config:
+        from afm.ablations.models import AblationOperator
+
+        model = AblationOperator(config, seed=seed)
+    else:
+        model = AFMOperator(config, seed=seed)
     if device is not None:
         model = model.to(device)
     return model
